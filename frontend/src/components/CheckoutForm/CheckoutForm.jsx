@@ -1,16 +1,16 @@
-import { useState } from "react";
-import { validateCustomer } from "../../utils/validators.js";
-import Button from "../Button.jsx";
+import { useState } from 'react';
+import validateCustomer from '../../utils/validators';
+import Button from '../Button';
 
 export default function CheckoutForm({ onSubmit, submitting }) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [errors, setErrors] = useState({});
-  const [banner, setBanner] = useState("");
+  const [banner, setBanner] = useState('');
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    setBanner("");
+    setBanner('');
     const next = validateCustomer(name, email);
     setErrors(next);
     if (Object.keys(next).length) return;
@@ -56,7 +56,7 @@ export default function CheckoutForm({ onSubmit, submitting }) {
       </div>
 
       <Button type="submit" block disabled={submitting}>
-        {submitting ? "Gerando..." : "Gerar Pix"}
+        {submitting ? 'Gerando...' : 'Gerar Pix'}
       </Button>
     </form>
   );

@@ -1,22 +1,22 @@
-import { useState } from "react";
-import { useHistory } from "react-router-dom";
-import { findOrder } from "../../services/api.js";
-import Button from "../../components/Button.jsx";
-import "./Lookup.css";
+import { useState } from 'react';
+import { useHistory } from 'react-router-dom';
+import { findOrder } from '../../services/api';
+import Button from '../../components/Button';
+import './Lookup.css';
 
 export default function Lookup() {
   const history = useHistory();
-  const [orderId, setOrderId] = useState("");
-  const [email, setEmail] = useState("");
-  const [banner, setBanner] = useState("");
+  const [orderId, setOrderId] = useState('');
+  const [email, setEmail] = useState('');
+  const [banner, setBanner] = useState('');
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    setBanner("");
+    setBanner('');
     const order = findOrder(orderId, email);
     if (!order) {
       setBanner(
-        "Pedido não encontrado. Confira o código e o e-mail informados.",
+        'Pedido não encontrado. Confira o código e o e-mail informados.',
       );
       return;
     }

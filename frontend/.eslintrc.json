@@ -3,11 +3,7 @@
     "browser": true,
     "es2022": true
   },
-  "extends": [
-    "airbnb",
-    "airbnb/hooks",
-    "plugin:react/jsx-runtime"
-  ],
+  "extends": ["airbnb", "airbnb/hooks", "plugin:react/jsx-runtime"],
   "parserOptions": {
     "ecmaVersion": "latest",
     "sourceType": "module"
@@ -19,6 +15,12 @@
   },
   "rules": {
     "react/prop-types": "off",
-    "react/react-in-jsx-scope": "off"
+    "react/react-in-jsx-scope": "off",
+    "jsx-a11y/label-has-associated-control": [
+      "error",
+      {
+        "assert": "htmlFor"
+      }
+    ]
   }
 }

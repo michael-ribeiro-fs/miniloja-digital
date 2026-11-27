@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
-import { listProducts } from "../../services/api.js";
-import ProductCard from "../../components/ProductCard/ProductCard.jsx";
-import Message from "../../components/Message/Message.jsx";
-import "./Catalog.css";
+import { useEffect, useState } from 'react';
+import { listProducts } from '../../services/api';
+import ProductCard from '../../components/ProductCard/ProductCard';
+import Message from '../../components/Message/Message';
+import './Catalog.css';
 
 export default function Catalog() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -16,10 +16,11 @@ export default function Catalog() {
         if (!cancelled) setProducts(items);
       })
       .catch(() => {
-        if (!cancelled)
+        if (!cancelled) {
           setError(
-            "Não foi possível carregar os produtos. Recarregue a página.",
+            'Não foi possível carregar os produtos. Recarregue a página.',
           );
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -44,7 +45,8 @@ export default function Catalog() {
           Curadoria de Conteúdo Exclusivo
         </span>
         <h1 className="heading heading_size_lg hero__title">
-          Conhecimento e ferramentas para transformar{" "}
+          Conhecimento e ferramentas para transformar
+          {' '}
           <em className="hero__highlight">ideias em resultados.</em>
         </h1>
         <p className="paragraph hero__text">

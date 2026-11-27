@@ -1,17 +1,17 @@
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
 
 export default function Button({
   children,
   to,
-  type = "button",
+  type = 'button',
   light = false,
   block = false,
   disabled = false,
   onClick,
 }) {
-  const className = ["button", light && "button_light", block && "button_block"]
+  const className = ['button', light && 'button_light', block && 'button_block']
     .filter(Boolean)
-    .join(" ");
+    .join(' ');
 
   if (to) {
     return (
@@ -22,7 +22,7 @@ export default function Button({
   }
   return (
     <button
-      type={type}
+      type={type === 'submit' ? 'submit' : 'button'}
       className={className}
       disabled={disabled}
       onClick={onClick}

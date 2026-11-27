@@ -10,48 +10,50 @@
    fetch. Os formatos de retorno abaixo já espelham o contrato da API.
    ========================================================================== */
 
-const STORAGE_KEY = "miniloja:orders";
+const STORAGE_KEY = 'miniloja:orders';
 export const PIX_LIFETIME = 15 * 60 * 1000;
 
 export const STATUS_TEXT = {
-  pending: "Aguardando pagamento",
-  paid: "Pagamento confirmado",
-  failed: "Pagamento recusado",
-  expired: "Pix expirado. Gere um novo",
+  pending: 'Aguardando pagamento',
+  paid: 'Pagamento confirmado',
+  failed: 'Pagamento recusado',
+  expired: 'Pix expirado. Gere um novo',
 };
 
 const PRODUCTS = [
   {
-    id: "guia-produtividade",
-    name: "Guia Prático de Produtividade",
-    type: "E-book",
+    id: 'guia-produtividade',
+    name: 'Guia Prático de Produtividade',
+    type: 'E-book',
     priceCents: 2990,
     active: true,
     description:
-      "Estratégias práticas para organizar tarefas diárias e manter o foco.",
-    cover: "linear-gradient(135deg, #0f3d24 0%, #286a44 100%)",
+      'Estratégias práticas para organizar tarefas diárias e manter o foco.',
+    cover: 'linear-gradient(135deg, #0f3d24 0%, #286a44 100%)',
   },
   {
-    id: "planilha-financeira",
-    name: "Planilha de Controle Financeiro",
-    type: "Planilha",
+    id: 'planilha-financeira',
+    name: 'Planilha de Controle Financeiro',
+    type: 'Planilha',
     priceCents: 1990,
     active: true,
-    description: "Organize receitas e despesas em uma planilha simples.",
-    cover: "linear-gradient(135deg, #7a5200 0%, #b68328 100%)",
+    description: 'Organize receitas e despesas em uma planilha simples.',
+    cover: 'linear-gradient(135deg, #7a5200 0%, #b68328 100%)',
   },
   {
-    id: "intro-marketing",
-    name: "Introdução ao Marketing Digital",
-    type: "Mini-curso",
+    id: 'intro-marketing',
+    name: 'Introdução ao Marketing Digital',
+    type: 'Mini-curso',
     priceCents: 4990,
     active: true,
-    description: "Fundamentos do marketing digital em aulas diretas.",
-    cover: "linear-gradient(135deg, #1e3a5f 0%, #0ea5e9 100%)",
+    description: 'Fundamentos do marketing digital em aulas diretas.',
+    cover: 'linear-gradient(135deg, #1e3a5f 0%, #0ea5e9 100%)',
   },
 ];
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const wait = (ms) => new Promise((resolve) => {
+  setTimeout(resolve, ms);
+});
 
 function readOrders() {
   try {
@@ -81,9 +83,9 @@ export function getProduct(id) {
 export async function createOrder({ productId, name, email }) {
   await wait(500);
   const product = getProduct(productId);
-  if (!product) throw new Error("Produto não encontrado ou indisponível.");
+  if (!product) throw new Error('Produto não encontrado ou indisponível.');
 
-  const id = "MLD-" + Math.random().toString(16).slice(2, 10).toUpperCase();
+  const id = `MLD-${Math.random().toString(16).slice(2, 10).toUpperCase()}`;
   const order = {
     id,
     productId: product.id,
@@ -91,14 +93,11 @@ export async function createOrder({ productId, name, email }) {
     amountCents: product.priceCents,
     customerName: name.trim(),
     customerEmail: email.trim().toLowerCase(),
-    status: "pending",
+    status: 'pending',
     createdAt: Date.now(),
-    pixCode:
-      "00020101021226MINILOJA" +
-      id +
-      "5303986540" +
-      product.priceCents +
-      "5802BR5913MINILOJA TESTE6009SAO PAULO6304TEST",
+    pixCode: `00020101021226MINILOJA${id}5303986540${
+      product.priceCents
+    }5802BR5913MINILOJA TESTE6009SAO PAULO6304TEST`,
   };
 
   const orders = readOrders();
@@ -112,10 +111,10 @@ export function getOrder(id) {
   const order = orders[id];
   if (!order) return null;
   if (
-    order.status === "pending" &&
-    Date.now() > order.createdAt + PIX_LIFETIME
+    order.status === 'pending'
+    && Date.now() > order.createdAt + PIX_LIFETIME
   ) {
-    order.status = "expired";
+    order.status = 'expired';
     orders[id] = order;
     writeOrders(orders);
   }
@@ -125,7 +124,7 @@ export function getOrder(id) {
 export function setGatewayStatus(id, status) {
   const orders = readOrders();
   const order = orders[id];
-  if (!order || order.status !== "pending") return order;
+  if (!order || order.status !== 'pending') return order;
   order.status = status;
   orders[id] = order;
   writeOrders(orders);

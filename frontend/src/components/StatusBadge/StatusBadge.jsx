@@ -1,5 +1,5 @@
-import { STATUS_TEXT } from "../../services/api.js";
-import "./StatusBadge.css";
+import { STATUS_TEXT } from '../../services/api';
+import './StatusBadge.css';
 
 export default function StatusBadge({ status }) {
   return (

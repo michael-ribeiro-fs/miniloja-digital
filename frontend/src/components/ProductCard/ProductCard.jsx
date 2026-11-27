@@ -1,6 +1,6 @@
-import { Link } from "react-router-dom";
-import { money } from "../../utils/format.js";
-import "./ProductCard.css";
+import { Link } from 'react-router-dom';
+import { money } from '../../utils/format';
+import './ProductCard.css';
 
 export default function ProductCard({ product }) {
   return (
