@@ -1,23 +1,24 @@
+/* Hero com especificidade defensiva (evita conflito com .heading_size_lg) */
 .hero {
   position: relative;
   overflow: hidden;
   border-radius: 22px;
   padding: 2.25rem 1.5rem;
-  color: #e9efe9;
+  color: var(--on-dark);
   background:
     radial-gradient(
       120% 90% at 100% 0%,
-      rgba(182, 131, 40, 0.28),
+      color-mix(in srgb, var(--gold) 28%, transparent),
       transparent 55%
     ),
-    linear-gradient(160deg, #0f3d24, #082c18 70%);
+    linear-gradient(160deg, var(--forest-soft), var(--forest) 70%);
   box-shadow: var(--shadow);
 }
 .hero::after {
   content: "";
   position: absolute;
   inset: 10px;
-  border: 1px solid rgba(230, 196, 124, 0.25);
+  border: 1px solid color-mix(in srgb, var(--gold-light) 25%, transparent);
   border-radius: 14px;
   pointer-events: none;
 }
@@ -30,7 +31,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--gold-light);
-  border: 1px solid rgba(230, 196, 124, 0.45);
+  border: 1px solid color-mix(in srgb, var(--gold-light) 45%, transparent);
   padding: 0.4rem 0.85rem;
   border-radius: 999px;
   margin-bottom: 1.25rem;
@@ -39,8 +40,10 @@
   width: 14px;
   height: 14px;
 }
-.hero__title {
-  color: #fff;
+
+/* Especificidade 0,2,0 — vence .heading_size_lg (0,1,0) */
+.hero .hero__title {
+  color: var(--white);
   font-size: 2.1rem;
   max-width: 18ch;
 }
@@ -50,7 +53,7 @@
 }
 .hero__text {
   max-width: 46ch;
-  color: rgba(233, 239, 233, 0.82);
+  color: var(--on-dark-soft);
   margin: 1rem 0 1.5rem;
 }
 .hero__list {
@@ -114,7 +117,7 @@
   .hero {
     padding: 3rem 2.25rem;
   }
-  .hero__title {
+  .hero .hero__title {
     font-size: 2.5rem;
   }
   .products__list {
@@ -125,7 +128,7 @@
   .hero {
     padding: 3.5rem 3rem;
   }
-  .hero__title {
+  .hero .hero__title {
     font-size: 3rem;
     max-width: 16ch;
   }

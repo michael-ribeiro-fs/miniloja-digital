@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(8, 44, 24, 0.94);
+  background: color-mix(in srgb, var(--forest) 94%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -22,7 +22,7 @@
 .navigation__link {
   display: block;
   padding: 0.85rem 1rem;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--on-dark-nav);
   font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
@@ -30,7 +30,7 @@
   transition: color 0.2s;
 }
 .navigation__link:hover {
-  color: #fff;
+  color: var(--white);
 }
 .navigation__link_active {
   color: var(--gold-light);

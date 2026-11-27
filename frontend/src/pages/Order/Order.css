@@ -27,13 +27,13 @@
   border: 1px solid var(--line);
 }
 .flow__step_done {
-  background: #e6f6ea;
-  color: #07522e;
-  border-color: #bfe5c9;
+  background: var(--success-bg);
+  color: var(--success-fg);
+  border-color: var(--success-border);
 }
 .flow__step_current {
   background: var(--forest);
-  color: #fff;
+  color: var(--white);
   border-color: var(--forest);
 }
 
@@ -84,8 +84,8 @@
 }
 
 .access {
-  background: linear-gradient(160deg, #f1faf3, #e6f6ea);
-  border: 1px solid #bfe5c9;
+  background: linear-gradient(160deg, var(--success-bg), var(--success-bg));
+  border: 1px solid var(--success-border);
   border-radius: 12px;
   padding: 1.1rem;
 }

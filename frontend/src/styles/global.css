@@ -24,7 +24,7 @@ body {
   background: var(--cream);
   background-image: radial-gradient(
     circle at 1px 1px,
-    rgba(182, 131, 40, 0.09) 1px,
+    color-mix(in srgb, var(--gold) 9%, transparent) 1px,
     transparent 0
   );
   background-size: 22px 22px;
@@ -77,15 +77,15 @@ a {
   min-height: 48px;
   padding: 0 1.5rem;
   border: 1px solid var(--forest);
-  background: linear-gradient(135deg, #0f3d24, #082c18);
-  color: #fff;
+  background: linear-gradient(135deg, var(--forest-soft), var(--forest));
+  color: var(--white);
   font:
     600 0.95rem "Plus Jakarta Sans",
     sans-serif;
   border-radius: 999px;
   cursor: pointer;
   text-decoration: none;
-  box-shadow: 0 6px 16px -6px rgba(8, 44, 24, 0.5);
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--forest) 50%, transparent);
   transition:
     transform 0.2s,
     box-shadow 0.2s,
@@ -94,7 +94,8 @@ a {
 .button:hover {
   transform: translateY(-1px);
   border-color: var(--gold);
-  box-shadow: 0 10px 20px -8px rgba(8, 44, 24, 0.55);
+  box-shadow: 0 10px 20px -8px
+    color-mix(in srgb, var(--forest) 55%, transparent);
 }
 .button:disabled {
   opacity: 0.6;
@@ -140,7 +141,7 @@ a {
   border-radius: 12px;
   font: inherit;
   font-size: 1rem;
-  background: #fff;
+  background: var(--white);
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
@@ -148,7 +149,7 @@ a {
 .form__input:focus {
   outline: none;
   border-color: var(--gold);
-  box-shadow: 0 0 0 4px rgba(182, 131, 40, 0.16);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 16%, transparent);
 }
 .form__error {
   color: var(--error);

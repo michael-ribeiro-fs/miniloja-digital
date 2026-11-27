@@ -15,18 +15,18 @@
   background: currentColor;
 }
 .status-badge_pending {
-  background: #fff1cf;
-  color: #7a5200;
+  background: var(--warning-bg);
+  color: var(--warning-fg);
 }
 .status-badge_paid {
   background: var(--mint);
-  color: #07522e;
+  color: var(--success-fg);
 }
 .status-badge_failed {
   background: var(--error-bg);
   color: var(--error);
 }
 .status-badge_expired {
-  background: #e8e5dd;
-  color: #55524b;
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
 }
