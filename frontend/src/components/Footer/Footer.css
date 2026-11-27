@@ -1,8 +1,8 @@
 .footer {
   background: var(--forest);
-  color: rgba(233, 239, 233, 0.72);
+  color: var(--on-dark-mute);
   margin-top: auto;
-  border-top: 1px solid rgba(230, 196, 124, 0.15);
+  border-top: 1px solid color-mix(in srgb, var(--gold-light) 15%, transparent);
 }
 .footer__copyright {
   width: 100%;
