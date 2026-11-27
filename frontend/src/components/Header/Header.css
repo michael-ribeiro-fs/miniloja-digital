@@ -1,0 +1,48 @@
+.header {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.header__inner {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+  gap: 0.75rem;
+}
+.header__brand {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+.header__brand-text {
+  font-family: "Newsreader", serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--forest);
+}
+.header__secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--forest);
+  background: var(--cream);
+  border: 1px solid var(--line);
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+}
+.header__secure-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--gold);
+}
+@media (min-width: 900px) {
+  .header__inner {
+    padding: 0 2rem;
+  }
+}
