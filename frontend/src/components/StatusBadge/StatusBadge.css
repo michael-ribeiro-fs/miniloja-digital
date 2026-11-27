@@ -1,0 +1,32 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.status-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status-badge_pending {
+  background: #fff1cf;
+  color: #7a5200;
+}
+.status-badge_paid {
+  background: var(--mint);
+  color: #07522e;
+}
+.status-badge_failed {
+  background: var(--error-bg);
+  color: var(--error);
+}
+.status-badge_expired {
+  background: #e8e5dd;
+  color: #55524b;
+}

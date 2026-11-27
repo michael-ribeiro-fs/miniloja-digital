@@ -1,0 +1,15 @@
+.footer {
+  background: var(--forest);
+  color: rgba(233, 239, 233, 0.72);
+  margin-top: auto;
+  border-top: 1px solid rgba(230, 196, 124, 0.15);
+}
+.footer__copyright {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  text-align: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
