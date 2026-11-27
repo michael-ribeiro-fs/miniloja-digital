@@ -1,13 +1,18 @@
 .footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 100%;
   background: var(--forest);
   color: var(--on-dark-mute);
   margin-top: auto;
   border-top: 1px solid color-mix(in srgb, var(--gold-light) 15%, transparent);
 }
+
 .footer__copyright {
   width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
+  margin: 0;
   padding: 1.25rem;
   text-align: center;
   font-size: 0.78rem;
