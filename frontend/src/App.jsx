@@ -1,27 +1,28 @@
-import { BrowserRouter, Switch, Route } from 'react-router-dom';
+import { Redirect, Route, Switch } from "react-router-dom";
+import Header from "./components/Header/Header.jsx";
+import Navigation from "./components/Navigation/Navigation.jsx";
+import Footer from "./components/Footer/Footer.jsx";
+import Catalog from "./pages/Catalog/Catalog.jsx";
+import Checkout from "./pages/Checkout/Checkout.jsx";
+import Order from "./pages/Order/Order.jsx";
+import Lookup from "./pages/Lookup/Lookup.jsx";
+import "./App.css";
 
-function Catalog() {
-  return <h1>Catálogo</h1>;
-}
-
-function Checkout() {
-  return <h1>Checkout</h1>;
-}
-
-function Order() {
-  return <h1>Status do pedido</h1>;
-}
-
-function App() {
+export default function App() {
   return (
-    <BrowserRouter>
-      <Switch>
-        <Route exact path="/" component={Catalog} />
-        <Route exact path="/checkout/:productId" component={Checkout} />
-        <Route exact path="/pedido/:id" component={Order} />
-      </Switch>
-    </BrowserRouter>
+    <div className="page">
+      <Header />
+      <Navigation />
+      <main className="content">
+        <Switch>
+          <Route exact path="/" component={Catalog} />
+          <Route path="/checkout/:productId" component={Checkout} />
+          <Route path="/pedido/:orderId" component={Order} />
+          <Route path="/consultar" component={Lookup} />
+          <Redirect to="/" />
+        </Switch>
+      </main>
+      <Footer />
+    </div>
   );
 }
-
-export default App;
