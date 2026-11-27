@@ -1,0 +1,270 @@
+/* ==========================================================================
+   ESTILOS GLOBAIS — reset, tipografia, botões, formulários, layout helpers
+   Estilos específicos de componente ficam na pasta do componente.
+   ========================================================================== */
+
+/* Reset & base ----------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  font:
+    400 16px/1.65 "Plus Jakarta Sans",
+    system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--cream);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(182, 131, 40, 0.09) 1px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+  min-height: 100vh;
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+a {
+  color: var(--moss);
+}
+
+/* Tipografia ------------------------------------------------------------- */
+.heading {
+  font-family: "Newsreader", Georgia, serif;
+  font-weight: 500;
+  line-height: 1.15;
+  margin: 0 0 0.5rem;
+  color: var(--forest);
+  letter-spacing: -0.01em;
+}
+.heading_size_lg {
+  font-size: 2rem;
+}
+.heading_size_md {
+  font-size: 1.55rem;
+}
+.heading_size_sm {
+  font-size: 1.3rem;
+}
+@media (min-width: 640px) {
+  .heading_size_lg {
+    font-size: 2.5rem;
+  }
+}
+
+.paragraph {
+  margin: 0 0 0.75rem;
+}
+.link {
+  color: var(--moss);
+}
+
+/* Botões ----------------------------------------------------------------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border: 1px solid var(--forest);
+  background: linear-gradient(135deg, #0f3d24, #082c18);
+  color: #fff;
+  font:
+    600 0.95rem "Plus Jakarta Sans",
+    sans-serif;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 6px 16px -6px rgba(8, 44, 24, 0.5);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.button:hover {
+  transform: translateY(-1px);
+  border-color: var(--gold);
+  box-shadow: 0 10px 20px -8px rgba(8, 44, 24, 0.55);
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+.button_light {
+  background: transparent;
+  color: var(--forest);
+  box-shadow: none;
+  border-color: var(--line);
+}
+.button_light:hover {
+  background: var(--cream);
+  border-color: var(--gold);
+  box-shadow: none;
+}
+.button_block {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .button_block {
+    width: auto;
+  }
+}
+
+/* Formulários ------------------------------------------------------------ */
+.form__field {
+  margin-bottom: 1.1rem;
+}
+.form__label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.35rem;
+}
+.form__input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 1rem;
+  background: #fff;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.form__input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(182, 131, 40, 0.16);
+}
+.form__error {
+  color: var(--error);
+  font-size: 0.8rem;
+  margin: 0.3rem 0 0;
+}
+.form__banner {
+  background: var(--error-bg);
+  color: var(--error);
+  border-left: 4px solid var(--error);
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+/* Section heading -------------------------------------------------------- */
+.section-heading {
+  margin: 2.5rem 0 1.25rem;
+}
+.section-heading__eyebrow {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.35rem;
+}
+.section-heading__eyebrow::after {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 2px;
+  margin-top: 0.5rem;
+  background: var(--gold);
+}
+
+/* Layout helpers --------------------------------------------------------- */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .layout {
+    grid-template-columns: 1fr 360px;
+    gap: 1.75rem;
+  }
+}
+
+.panel {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.25rem;
+  box-shadow: var(--shadow);
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  top: -1px;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--gold),
+    var(--gold-light),
+    transparent
+  );
+  border-radius: 0 0 3px 3px;
+}
+@media (min-width: 640px) {
+  .panel {
+    padding: 2rem;
+  }
+}
+
+.back-link {
+  display: inline-block;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--moss);
+}
+
+/* Resumo / proteção ------------------------------------------------------ */
+.summary__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.9rem;
+}
+.summary__row_total {
+  font-family: "Newsreader", serif;
+  font-weight: 600;
+  font-size: 1.4rem;
+  border-bottom: 0;
+  color: var(--forest);
+}
+.protection {
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: var(--cream);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  margin: 1rem 0 0;
+}
+.contact {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 0.85rem 0 0;
+}

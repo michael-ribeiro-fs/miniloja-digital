@@ -1,0 +1,23 @@
+/* ==========================================================================
+   DESIGN TOKENS — MiniLoja Digital
+   Único lugar para variáveis globais. Não coloque regras aqui, só tokens.
+   ========================================================================== */
+:root {
+  --ink: #0b1f14;
+  --forest: #082c18;
+  --forest-soft: #0f3d24;
+  --moss: #286a44;
+  --mint: #aaefbe;
+  --cream: #f6f2e8;
+  --paper: #fffdf8;
+  --line: #e4dccb;
+  --gold: #b68328;
+  --gold-light: #e6c47c;
+  --text: #1a221c;
+  --muted: #5d655e;
+  --error: #a62119;
+  --error-bg: #fde6e2;
+  --shadow:
+    0 1px 2px rgba(8, 44, 24, 0.06), 0 12px 32px -12px rgba(8, 44, 24, 0.18);
+  --radius: 16px;
+}
