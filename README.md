@@ -9,9 +9,6 @@ Loja de produtos digitais com pagamento via **Pix** e acompanhamento de pedido e
 | Frontend               | https://miniloja-digital.vercel.app/             |
 | Backend (health check) | https://miniloja-backend.onrender.com/api/health |
 
-> ⚠️ Os links acima são **placeholders** e serão atualizados após o deploy final.
-> O backend roda no plano gratuito do Render: a primeira requisição após um período de inatividade pode levar de 30 a 60 segundos.
-
 ## Sumário
 
 - [Problema](#problema)
