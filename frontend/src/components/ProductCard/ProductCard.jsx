@@ -8,7 +8,6 @@ export default function ProductCard({ product }) {
       <div
         className="product-card__media"
         style={{ background: product.cover }}
-        aria-hidden="true"
       >
         <span className="product-card__tag">{product.type}</span>
       </div>

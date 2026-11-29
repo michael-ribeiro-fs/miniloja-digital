@@ -84,7 +84,7 @@
 }
 
 .access {
-  background: linear-gradient(160deg, var(--success-bg), var(--success-bg));
+  background: var(--success-bg);
   border: 1px solid var(--success-border);
   border-radius: 12px;
   padding: 1.1rem;

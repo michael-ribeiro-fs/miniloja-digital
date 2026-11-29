@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import { findOrder } from '../../services/api';
 import Button from '../../components/Button';
-import './Lookup.css';
 
 export default function Lookup() {
   const history = useHistory();
@@ -25,8 +24,12 @@ export default function Lookup() {
       }
       sessionStorage.setItem(`order-email:${order.id}`, email);
       history.push(`/pedido/${order.id}`);
-    } catch {
-      setBanner('Não foi possível consultar. Tente novamente.');
+    } catch (err) {
+      setBanner(
+        err.status === 400
+          ? 'Confira o código e o e-mail informados.'
+          : 'Não foi possível consultar. Tente novamente.',
+      );
     } finally {
       setLoading(false);
     }
@@ -41,7 +44,11 @@ export default function Lookup() {
         <p className="paragraph">
           Informe o código do pedido e o e-mail usado na compra.
         </p>
-        {banner && <div className="form__banner">{banner}</div>}
+        {banner && (
+          <div className="form__banner" role="alert">
+            {banner}
+          </div>
+        )}
 
         <form className="form" onSubmit={handleSubmit} noValidate>
           <div className="form__field">

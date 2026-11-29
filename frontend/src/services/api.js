@@ -71,7 +71,8 @@ export async function findOrder(id, email) {
       `/api/orders/${encodeURIComponent(id)}?email=${encodeURIComponent(email)}`,
     );
     return normalize(data);
-  } catch {
-    return null;
+  } catch (err) {
+    if (err.status === 404) return null;
+    throw err;
   }
 }

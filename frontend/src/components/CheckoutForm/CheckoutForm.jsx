@@ -19,7 +19,11 @@ export default function CheckoutForm({ onSubmit, submitting }) {
 
   return (
     <form className="form" onSubmit={handleSubmit} noValidate>
-      {banner && <div className="form__banner">{banner}</div>}
+      {banner && (
+        <div className="form__banner" role="alert">
+          {banner}
+        </div>
+      )}
 
       <div className="form__field">
         <label className="form__label" htmlFor="customer-name">
@@ -33,8 +37,14 @@ export default function CheckoutForm({ onSubmit, submitting }) {
           autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
+          aria-invalid={Boolean(errors.name)}
+          aria-describedby={errors.name ? 'customer-name-error' : undefined}
         />
-        {errors.name && <p className="paragraph form__error">{errors.name}</p>}
+        {errors.name && (
+          <p className="paragraph form__error" id="customer-name-error">
+            {errors.name}
+          </p>
+        )}
       </div>
 
       <div className="form__field">
@@ -49,9 +59,13 @@ export default function CheckoutForm({ onSubmit, submitting }) {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? 'customer-email-error' : undefined}
         />
         {errors.email && (
-          <p className="paragraph form__error">{errors.email}</p>
+          <p className="paragraph form__error" id="customer-email-error">
+            {errors.email}
+          </p>
         )}
       </div>
 

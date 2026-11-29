@@ -4,13 +4,13 @@ import { createOrder, getProductById } from '../../services/api';
 import { money } from '../../utils/format';
 import CheckoutForm from '../../components/CheckoutForm/CheckoutForm';
 import Message from '../../components/Message/Message';
-import './Checkout.css';
 
 export default function Checkout() {
   const { productId } = useParams();
   const history = useHistory();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -20,7 +20,10 @@ export default function Checkout() {
         if (!cancelled) setProduct(p);
       })
       .catch(() => {
-        if (!cancelled) setProduct(null);
+        if (!cancelled) {
+          setProduct(null);
+          setLoadError(true);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -31,6 +34,19 @@ export default function Checkout() {
   }, [productId]);
 
   if (loading) return <Message>Carregando produto...</Message>;
+
+  if (loadError) {
+    return (
+      <section>
+        <Link className="back-link" to="/">
+          ← Voltar ao catálogo
+        </Link>
+        <Message error>
+          Não foi possível carregar o produto. Recarregue a página.
+        </Message>
+      </section>
+    );
+  }
 
   if (!product) {
     return (

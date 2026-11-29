@@ -17,6 +17,7 @@ const THIRD_STEP_CLASS = {
   failed: 'flow__step_current',
   expired: 'flow__step_current',
 };
+const TERMINAL_STATUSES = ['paid', 'failed', 'expired'];
 
 export default function Order() {
   const { orderId } = useParams();
@@ -25,23 +26,41 @@ export default function Order() {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     let cancelled = false;
     let timer;
+
     const tick = async () => {
+      let nextOrder = null;
+      let connectionError = false;
+
       try {
-        const fresh = await getOrder(orderId, email);
-        if (!cancelled) setOrder(fresh);
+        nextOrder = await getOrder(orderId, email);
       } catch {
-        if (!cancelled) setOrder(null);
+        connectionError = true;
       }
-      if (!cancelled) {
-        setLoading(false);
-        timer = setTimeout(tick, POLL_MS);
+
+      if (cancelled) return;
+
+      setLoading(false);
+
+      if (connectionError) {
+        setError('Não foi possível carregar o pedido. Verifique sua conexão.');
+        return;
       }
+
+      setOrder(nextOrder);
+
+      // Para de consultar quando o pedido chegou a um estado final.
+      const finished = !nextOrder || TERMINAL_STATUSES.includes(nextOrder.status);
+      if (!finished) timer = setTimeout(tick, POLL_MS);
     };
+
     tick();
+
     return () => {
       cancelled = true;
       clearTimeout(timer);
@@ -49,6 +68,16 @@ export default function Order() {
   }, [orderId, email]);
 
   if (loading) return <Message>Carregando pedido...</Message>;
+
+  if (error && !order) {
+    return (
+      <section>
+        <span className="section-heading__eyebrow">Pedido</span>
+        <h1 className="heading heading_size_lg">Acompanhamento do pedido</h1>
+        <Message error>{error}</Message>
+      </section>
+    );
+  }
 
   if (!order) {
     return (
@@ -84,16 +113,28 @@ export default function Order() {
     }
   };
 
+  const refreshOrder = async () => {
+    setNotice('');
+    try {
+      const fresh = await getOrder(orderId, email);
+      setOrder(fresh);
+    } catch {
+      setNotice('Não foi possível atualizar o status agora. Tente novamente.');
+    }
+  };
+
   const handleSandbox = async (next) => {
+    setNotice('');
     try {
       const updated = await setGatewayStatus(orderId, next);
       setOrder(updated);
-    } catch {
-      /* noop */
+    } catch (err) {
+      setNotice(err.message || 'Não foi possível alterar o status do pedido.');
     }
   };
 
   const handleRetry = async () => {
+    setNotice('');
     try {
       const created = await createOrder({
         productId: order.productId,
@@ -102,8 +143,8 @@ export default function Order() {
       });
       sessionStorage.setItem(`order-email:${created.id}`, created.customerEmail);
       history.push(`/pedido/${created.id}`);
-    } catch {
-      /* noop */
+    } catch (err) {
+      setNotice(err.message || 'Não foi possível gerar um novo Pix.');
     }
   };
 
@@ -166,13 +207,20 @@ export default function Order() {
                 <button
                   className="button button_light"
                   type="button"
-                  onClick={() => setOrder({ ...order })}
+                  onClick={refreshOrder}
                 >
                   Atualizar status
                 </button>
               </div>
               {copied && (
-                <p className="paragraph pix__feedback">Código copiado.</p>
+                <p className="paragraph pix__feedback" role="status">
+                  Código copiado.
+                </p>
+              )}
+              {notice && (
+                <p className="paragraph form__error" role="alert">
+                  {notice}
+                </p>
               )}
 
               <div className="sandbox">
