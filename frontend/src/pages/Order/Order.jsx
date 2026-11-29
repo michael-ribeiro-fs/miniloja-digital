@@ -1,33 +1,48 @@
-import { useEffect, useState } from 'react';
-import { Link, useHistory, useParams } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { Link, useHistory, useParams } from "react-router-dom";
 import {
   createOrder,
   getOrder,
   PIX_LIFETIME,
   setGatewayStatus,
-} from '../../services/api';
-import { formatCountdown, formatDateTime, money } from '../../utils/format';
-import Message from '../../components/Message/Message';
-import StatusBadge from '../../components/StatusBadge/StatusBadge';
-import './Order.css';
+} from "../../services/api.js";
+import { formatCountdown, formatDateTime, money } from "../../utils/format.js";
+import Message from "../../components/Message/Message.jsx";
+import StatusBadge from "../../components/StatusBadge/StatusBadge.jsx";
+import "./Order.css";
 
-const POLL_MS = 1000;
+const POLL_MS = 1500;
 
 export default function Order() {
   const { orderId } = useParams();
   const history = useHistory();
-  const [order, setOrder] = useState(() => getOrder(orderId));
+  const [order, setOrder] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const tick = () => {
-      const fresh = getOrder(orderId);
-      setOrder(fresh ? { ...fresh } : null);
+    let cancelled = false;
+    let timer;
+    const tick = async () => {
+      try {
+        const fresh = await getOrder(orderId);
+        if (!cancelled) setOrder(fresh);
+      } catch {
+        if (!cancelled) setOrder(null);
+      }
+      if (!cancelled) {
+        setLoading(false);
+        timer = setTimeout(tick, POLL_MS);
+      }
     };
     tick();
-    const id = setInterval(tick, POLL_MS);
-    return () => clearInterval(id);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [orderId]);
+
+  if (loading) return <Message>Carregando pedido...</Message>;
 
   if (!order) {
     return (
@@ -35,8 +50,7 @@ export default function Order() {
         <span className="section-heading__eyebrow">Pedido</span>
         <h1 className="heading heading_size_lg">Acompanhamento do pedido</h1>
         <Message error>
-          Pedido não encontrado. Confira o código ou use
-          {' '}
+          Pedido não encontrado. Confira o código ou use{" "}
           <Link className="link" to="/consultar">
             Consultar pedido
           </Link>
@@ -46,7 +60,7 @@ export default function Order() {
     );
   }
 
-  const { status } = order;
+  const status = order.status;
 
   const handleCopy = async () => {
     try {
@@ -54,18 +68,22 @@ export default function Order() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      const el = document.getElementById('pix-code');
+      const el = document.getElementById("pix-code");
       if (el) {
         el.select();
-        document.execCommand('copy');
+        document.execCommand("copy");
         setCopied(true);
       }
     }
   };
 
-  const handleSandbox = (next) => {
-    setGatewayStatus(orderId, next);
-    setOrder({ ...getOrder(orderId) });
+  const handleSandbox = async (next) => {
+    try {
+      const updated = await setGatewayStatus(orderId, next);
+      setOrder(updated);
+    } catch {
+      /* noop */
+    }
   };
 
   const handleRetry = async () => {
@@ -81,14 +99,14 @@ export default function Order() {
     }
   };
 
-  const secondStep = status === 'pending' ? 'flow__step_current' : 'flow__step_done';
-  let thirdStep = 'flow__step_current';
-
-  if (status === 'pending') {
-    thirdStep = '';
-  } else if (status === 'paid') {
-    thirdStep = 'flow__step_done';
-  }
+  const secondStep =
+    status === "pending" ? "flow__step_current" : "flow__step_done";
+  const thirdStep =
+    status === "pending"
+      ? ""
+      : status === "paid"
+        ? "flow__step_done"
+        : "flow__step_current";
 
   return (
     <section className="order">
@@ -98,12 +116,7 @@ export default function Order() {
       <div className="layout">
         <article className="panel">
           <p className="paragraph order__meta">
-            Pedido
-            {' '}
-            <strong>{order.id}</strong>
-            {' '}
-            ·
-            {' '}
+            Pedido <strong>{order.id}</strong> ·{" "}
             {formatDateTime(order.createdAt)}
           </p>
           <StatusBadge status={status} />
@@ -116,12 +129,11 @@ export default function Order() {
             <li className={`flow__step ${thirdStep}`}>3. Confirmação</li>
           </ol>
 
-          {status === 'pending' && (
+          {status === "pending" && (
             <>
               <p className="paragraph">
                 Copie o código abaixo e pague com Pix Copia e Cola no app do seu
-                banco. Expira em
-                {' '}
+                banco. Expira em{" "}
                 <span className="pix__timer">
                   {formatCountdown(order, PIX_LIFETIME)}
                 </span>
@@ -146,7 +158,7 @@ export default function Order() {
                 <button
                   className="button button_light"
                   type="button"
-                  onClick={() => setOrder({ ...getOrder(orderId) })}
+                  onClick={() => setOrder({ ...order })}
                 >
                   Atualizar status
                 </button>
@@ -164,21 +176,21 @@ export default function Order() {
                   <button
                     className="button button_light"
                     type="button"
-                    onClick={() => handleSandbox('paid')}
+                    onClick={() => handleSandbox("paid")}
                   >
                     Aprovar pagamento
                   </button>
                   <button
                     className="button button_light"
                     type="button"
-                    onClick={() => handleSandbox('failed')}
+                    onClick={() => handleSandbox("failed")}
                   >
                     Recusar pagamento
                   </button>
                   <button
                     className="button button_light"
                     type="button"
-                    onClick={() => handleSandbox('expired')}
+                    onClick={() => handleSandbox("expired")}
                   >
                     Expirar Pix
                   </button>
@@ -187,7 +199,7 @@ export default function Order() {
             </>
           )}
 
-          {status === 'paid' && (
+          {status === "paid" && (
             <div className="access">
               <h3 className="heading heading_size_sm access__title">
                 Acesso liberado
@@ -196,19 +208,17 @@ export default function Order() {
                 Seu material está liberado. Link de download:
               </p>
               <p className="paragraph access__link">
-                https://exemplo.miniloja/download/
-                {order.productId}
+                https://exemplo.miniloja/download/{order.productId}
               </p>
             </div>
           )}
 
-          {(status === 'failed' || status === 'expired') && (
+          {(status === "failed" || status === "expired") && (
             <>
               <p className="paragraph">
-                {status === 'failed'
-                  ? 'O pagamento foi recusado.'
-                  : 'O prazo de 15 minutos para pagar este Pix terminou.'}
-                {' '}
+                {status === "failed"
+                  ? "O pagamento foi recusado."
+                  : "O prazo de 15 minutos para pagar este Pix terminou."}{" "}
                 Nenhum valor foi cobrado.
               </p>
               <div className="pix__actions">

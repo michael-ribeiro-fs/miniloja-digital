@@ -1,26 +1,34 @@
-import { useState } from 'react';
-import { useHistory } from 'react-router-dom';
-import { findOrder } from '../../services/api';
-import Button from '../../components/Button';
-import './Lookup.css';
+import { useState } from "react";
+import { useHistory } from "react-router-dom";
+import { findOrder } from "../../services/api.js";
+import Button from "../../components/Button.jsx";
+import "./Lookup.css";
 
 export default function Lookup() {
   const history = useHistory();
-  const [orderId, setOrderId] = useState('');
-  const [email, setEmail] = useState('');
-  const [banner, setBanner] = useState('');
+  const [orderId, setOrderId] = useState("");
+  const [email, setEmail] = useState("");
+  const [banner, setBanner] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    setBanner('');
-    const order = findOrder(orderId, email);
-    if (!order) {
-      setBanner(
-        'Pedido não encontrado. Confira o código e o e-mail informados.',
-      );
-      return;
+    setBanner("");
+    setLoading(true);
+    try {
+      const order = await findOrder(orderId, email);
+      if (!order) {
+        setBanner(
+          "Pedido não encontrado. Confira o código e o e-mail informados.",
+        );
+        return;
+      }
+      history.push(`/pedido/${order.id}`);
+    } catch {
+      setBanner("Não foi possível consultar. Tente novamente.");
+    } finally {
+      setLoading(false);
     }
-    history.push(`/pedido/${order.id}`);
   };
 
   return (
@@ -64,8 +72,8 @@ export default function Lookup() {
             />
           </div>
 
-          <Button type="submit" block>
-            Consultar
+          <Button type="submit" block disabled={loading}>
+            {loading ? "Consultando..." : "Consultar"}
           </Button>
         </form>
       </article>
