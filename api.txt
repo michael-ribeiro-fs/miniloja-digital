@@ -1,0 +1,271 @@
+# **Relatório técnico — Gateway Juntos Se Faz**
+
+
+
+Documentação oficial localizada
+
+API REST v1
+
+
+
+Analisei a documentação oficial do gateway e o repositório do desafio.
+
+**Minha recomendação:** utilizar o Juntos Se Faz com PIX. A documentação disponibiliza uma API REST com operações de pagamentos, cobranças, clientes, pedidos e webhooks.
+
+**Atenção:** existe uma particularidade importante: o ambiente de staging descrito na documentação simula as operações e não persiste os dados. Isso influencia diretamente a arquitetura que vamos desenvolver.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.juntosefaz.com.br\&sz=32)
+
+Sandbox+1
+
+
+
+## **1. Informações fundamentais**
+
+| Item         | Informação                                     |
+| ------------ | ---------------------------------------------- |
+| Gateway      | Juntos Se Faz                                  |
+| Versão       | API v1                                         |
+| Protocolo    | REST                                           |
+| Formato      | JSON                                           |
+| Autenticação | Bearer Token                                   |
+| Ambiente     | Staging                                        |
+| Limite       | 120 requisições/minuto/IP                      |
+| Base URL     | `https://www.juntosefaz.com.br/gateway/api/v1` |
+
+**Documentação:** [API Reference oficial](https://www.juntosefaz.com.br/gateway/docs?utm_source=chatgpt.com#overview).
+
+## **2. Como conseguir o token de acesso**
+
+A plataforma possui cadastro próprio para desenvolvedores:
+
+1. Acesse [Criar conta no Gateway](https://www.juntosefaz.com.br/gateway/conta?tab=cadastro\&utm_source=chatgpt.com).
+2. Preencha nome, perfil profissional, e-mail e senha.
+3. Após a ativação, a plataforma disponibiliza o token de staging.
+4. Guarde-o no `.env` do backend.
+
+A própria plataforma confirma que o token é disponibilizado após ativação da conta.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.juntosefaz.com.br\&sz=32)
+
+Sandbox+1
+
+
+
+**Autenticação das requisições:**
+
+```
+Authorization: Bearer SEU_TOKEN
+Content-Type: application/json
+```
+
+Não encontrei um endpoint público de geração de token: a autenticação é feita com o token disponibilizado pela plataforma.
+
+## **3. Endpoints necessários para o projeto**
+
+Não precisamos implementar as 282 operações. Para o seu desafio, podemos trabalhar com estes endpoints:
+
+| Método | Endpoint                | Finalidade           |
+| ------ | ----------------------- | -------------------- |
+| POST   | `/payments`             | Criar pagamento      |
+| GET    | `/payments`             | Listar pagamentos    |
+| GET    | `/payments/:id`         | Consultar pagamento  |
+| POST   | `/payments/:id/approve` | Simular aprovação    |
+| POST   | `/payments/:id/decline` | Simular recusa       |
+| POST   | `/payments/:id/cancel`  | Simular cancelamento |
+| POST   | `/payments/:id/refund`  | Simular reembolso    |
+
+**Alternativa:** utilizar `/pix` no lugar de `/payments`, com operações equivalentes para criação e consulta de PIX.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.juntosefaz.com.br\&sz=32)
+
+Sandbox+2
+
+
+
+## **4. Criando um pagamento PIX**
+
+Endpoint principal
+
+`POST https://www.juntosefaz.com.br/gateway/api/v1/payments`
+
+Exemplo de requisição:
+
+```
+{
+  "amount": 39.90,
+  "currency": "BRL",
+  "reference": "pedido-001",
+  "method": "pix"
+}
+```
+
+Resposta esperada:
+
+```
+{
+  "amount": 39.90,
+  "currency": "BRL",
+  "reference": "pedido-001",
+  "method": "pix",
+  "id": "payments_0123456789abcdef",
+  "type": "payments",
+  "status": "pending",
+  "environment": "staging",
+  "simulated": true,
+  "pix_code": "SIMULATED_PIX_NOT_PAYABLE..."
+}
+```
+
+O `pix_code` pode ser apresentado na interface com um botão para copiar.
+
+**Importante:** esse código PIX é fictício e não pode ser pago.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.juntosefaz.com.br\&sz=32)
+
+Sandbox+1
+
+
+
+## **5. Simulando os resultados do pagamento**
+
+O gateway oferece endpoints especiais para testar diferentes cenários.
+
+| Ação       | Endpoint                     |
+| ---------- | ---------------------------- |
+| Aprovar    | `POST /payments/:id/approve` |
+| Recusar    | `POST /payments/:id/decline` |
+| Cancelar   | `POST /payments/:id/cancel`  |
+| Reembolsar | `POST /payments/:id/refund`  |
+| Expirar    | `POST /payments/:id/expire`  |
+
+Exemplo: para aprovar um pagamento:
+
+```
+POST /payments/payments_demo/approve
+```
+
+Resposta:
+
+```
+{
+  "id": "payments_demo",
+  "type": "payments",
+  "status": "approved",
+  "environment": "staging",
+  "simulated": true
+}
+```
+
+Isso permitirá demonstrar pagamentos pendentes, aprovados, recusados e cancelados durante a avaliação.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.juntosefaz.com.br\&sz=32)
+
+Sandbox+1
+
+
+
+## **6. Webhooks**
+
+Existe também o recurso:
+
+`/webhooks`
+
+Entretanto, atenção: a documentação apresenta operações simuladas de CRUD e mudança de status, não uma especificação de entrega real de notificações HTTP.
+
+Portanto, não devemos afirmar que existe integração funcional de webhook apenas por utilizar esses endpoints.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.juntosefaz.com.br\&sz=32)
+
+Sandbox+1
+
+
+
+## **7. Tratamento de erros**
+
+| HTTP | Significado                    |
+| ---- | ------------------------------ |
+| 400  | JSON inválido                  |
+| 401  | Token inválido ou ausente      |
+| 404  | Endpoint inexistente           |
+| 413  | Corpo acima de 32 KB           |
+| 422  | Valor inválido                 |
+| 429  | Limite de requisições excedido |
+| 500  | Erro interno                   |
+| 503  | Sandbox indisponível           |
+
+Outras regras:
+
+- `amount` deve ser positivo e finito.
+- Limite de 120 requisições por minuto por IP.
+- Utilize somente dados fictícios.
+- O ambiente não persiste transações.&#x20;
+
+  [image](https://www.google.com/s2/favicons?domain=https://www.juntosefaz.com.br\&sz=32)
+
+  Sandbox
+
+
+
+## **8. Arquitetura que recomendo implementar**
+
+**React — Front-end**
+
+Formulário de pagamento, PIX e status
+
+**Node.js + Express — API**
+
+Validação, regras de negócio e integração
+
+**MongoDB**
+
+Persistência própria
+
+**Juntos Se Faz**
+
+Gateway de pagamento
+
+**Uma decisão arquitetural fundamental:** como o gateway não persiste dados, seu MongoDB será responsável pelo histórico e pela consulta das transações. O gateway fornecerá as respostas simuladas.
+
+## **9. Variáveis de ambiente**
+
+Exemplo do `.env`:
+
+```
+PORT=3000
+
+MONGODB_URI=mongodb+srv://...
+
+JUNTOS_SEFAZ_BASE_URL=https://www.juntosefaz.com.br/gateway/api/v1
+
+JUNTOS_SEFAZ_TOKEN=seu_token_aqui
+```
+
+Nunca exponha o token no React ou no GitHub.
+
+## **10. Documentação oficial e referências**
+
+[image](https://www.google.com/s2/favicons?domain=https://www.juntosefaz.com.br\&sz=32)
+
+**Juntos Se Faz**
+
+Oficial
+
+- [Documentação completa da API](https://www.juntosefaz.com.br/gateway/docs?utm_source=chatgpt.com#overview)
+- [Endpoints de pagamentos](https://www.juntosefaz.com.br/gateway/docs?utm_source=chatgpt.com#payments)
+- [Endpoints PIX](https://www.juntosefaz.com.br/gateway/docs?utm_source=chatgpt.com#pix)
+- [Endpoints de webhooks](https://www.juntosefaz.com.br/gateway/docs?utm_source=chatgpt.com#webhooks)
+- [Cadastro de desenvolvedor](https://www.juntosefaz.com.br/gateway/conta?tab=cadastro\&utm_source=chatgpt.com)
+- [Repositório original do desafio](https://github.com/juntossefaz/testevagajunior?utm_source=chatgpt.com)
+
+## **Minha conclusão**
+
+Estratégia recomendada
+
+Eu escolheria o Juntos Se Faz e implementaria pagamentos PIX.
+
+Mas existe um detalhe que merece atenção: **esse gateway é um simulador de integração, não um processador de pagamentos real no ambiente documentado.** Ele não persiste transações, não valida transições de status e não gera PIX pagável.
+
+Isso não impede o desafio: podemos construir uma aplicação completa, persistente e funcional, utilizando o gateway para simular as operações externas.
+
+Minha recomendação é priorizar a integração correta, persistência própria, validações e testes. Esses pontos representam grande parte da avaliação.
