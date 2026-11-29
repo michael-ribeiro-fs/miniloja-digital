@@ -9,7 +9,9 @@ export const formatDateTime = (timestamp) => new Date(timestamp).toLocaleString(
 });
 
 export const formatCountdown = (order, lifetimeMs) => {
-  const left = Math.max(0, order.createdAt + lifetimeMs - Date.now());
+  // createdAt chega como string ISO da API: precisa virar timestamp antes da conta.
+  const createdAt = new Date(order.createdAt).getTime();
+  const left = Math.max(0, createdAt + lifetimeMs - Date.now());
   const minutes = String(Math.floor(left / 60000)).padStart(2, '0');
   const seconds = String(Math.floor(left / 1000) % 60).padStart(2, '0');
   return `${minutes}:${seconds}`;

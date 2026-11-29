@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
-import { Link, useHistory, useParams } from "react-router-dom";
-import { createOrder, getProductById } from "../../services/api.js";
-import { money } from "../../utils/format.js";
-import CheckoutForm from "../../components/CheckoutForm/CheckoutForm.jsx";
-import Message from "../../components/Message/Message.jsx";
-import "./Checkout.css";
+import { useEffect, useState } from 'react';
+import { Link, useHistory, useParams } from 'react-router-dom';
+import { createOrder, getProductById } from '../../services/api';
+import { money } from '../../utils/format';
+import CheckoutForm from '../../components/CheckoutForm/CheckoutForm';
+import Message from '../../components/Message/Message';
+import './Checkout.css';
 
 export default function Checkout() {
   const { productId } = useParams();
@@ -39,7 +39,8 @@ export default function Checkout() {
           ← Voltar ao catálogo
         </Link>
         <Message error>
-          Produto não encontrado.{" "}
+          Produto não encontrado.
+          {' '}
           <Link className="link" to="/">
             Ver catálogo
           </Link>
@@ -53,10 +54,12 @@ export default function Checkout() {
     setSubmitting(true);
     try {
       const order = await createOrder({ productId, name, email });
+      // A consulta do pedido exige o e-mail: guarda para a página de acompanhamento.
+      sessionStorage.setItem(`order-email:${order.id}`, email);
       history.push(`/pedido/${order.id}`);
     } catch (err) {
       setBanner(
-        err.message || "Não foi possível gerar o Pix. Tente novamente.",
+        err.message || 'Não foi possível gerar o Pix. Tente novamente.',
       );
     } finally {
       setSubmitting(false);
