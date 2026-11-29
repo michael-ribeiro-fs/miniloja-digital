@@ -75,11 +75,14 @@ O backend expõe uma API REST que gerencia pedidos, valida os dados, controla o 
 
 ```mermaid
 flowchart LR
-    A["Frontend<br/>React + Vite<br/>(Vercel)"] -- "HTTPS" --> B["Backend<br/>Express<br/>(Render)"]
-    B -- "Mongoose" --> C[("MongoDB Atlas<br/>M0 Free")]
-    B --> D["paymentGateway.js<br/>+ juntosSefazClient.js"]
-    D -- "Bearer token · POST /pix" --> E["Gateway Juntos Se Faz<br/>(API v1, staging)"]
+    A["Frontend<br/>React + Vite<br/>Vercel"] -->|HTTPS| B["Backend<br/>Express<br/>Render"]
+    B -->|Mongoose| C[("MongoDB Atlas<br/>M0 Free")]
+    B --> D["Camada de pagamento<br/>paymentGateway + juntosSefazClient"]
+    D -->|"Bearer token + POST /pix"| E["Gateway Juntos Se Faz<br/>API v1 - staging"]
 ```
+
+> Em texto: `Frontend (Vercel) → Backend (Render) → MongoDB Atlas` e
+> `Backend → Gateway Juntos Se Faz (staging)`.
 
 ### Estrutura de pastas
 
