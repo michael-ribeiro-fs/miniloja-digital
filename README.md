@@ -153,7 +153,8 @@ O banco armazena valores sempre em centavos (`priceCents`, `amountCents`). A con
 
 ## Gateway de Pagamento
 
-O desafio exige integração com ao menos um dos gateways: **Pagsmile** ou **Juntos Se Faz**.
+O desafio exige integração com um gateway de pagamento. A opção escolhida foi o
+**Juntos Se Faz**, usando a API REST v1 no ambiente de staging.
 
 ### ✅ Integração implementada: Juntos Se Faz (PIX, staging)
 
@@ -175,58 +176,35 @@ O desafio exige integração com ao menos um dos gateways: **Pagsmile** ou **Jun
 
 Arquivos: `services/paymentGateway.js` (porta/contrato de domínio) e `services/juntosSefazClient.js` (HTTP, Bearer, timeout e mapa de erros). Sem `JUNTOS_SEFAZ_TOKEN`, o serviço cai em modo mock — é o modo usado pelos testes.
 
-> As subseções abaixo (**Histórico**) registram a decisão original pela Pagsmile e o plano de integração daquela época. Estão mantidas como registro, não como estado atual.
+### Como a integração funciona no dia a dia
 
-### ⚠️ Histórico: estado da integração no início do projeto
+1. O site envia `productId`, nome e e-mail para a API;
+2. A API valida, busca o **preço no banco** e chama `POST /pix` no gateway;
+3. O gateway devolve `id`, `status` e `pix_code`; a API grava os três no pedido;
+4. O site exibe o código Pix e consulta o pedido a cada 1,5 s — consulta essa que lê
+   **apenas o MongoDB**, sem tocar no gateway;
+5. As ações de simulação chamam `POST /pix/:id/{approve|decline|expire}` e a API grava
+   **o status que o gateway respondeu**, nunca o valor enviado pelo cliente.
 
-A integração real com a Pagsmile **não foi concluída dentro do prazo**. Durante o desenvolvimento:
+### Por que existe o modo mock
 
-- A documentação pública foi insuficiente para confirmar o valor exato do campo `method` para Pix, o header de autenticação específico do Pix e o endpoint de consulta de status;
-- O sandbox exigiu credenciais que não puderam ser obtidas e validadas em tempo hábil.
+O contrato de pagamento (`createPix` e `requestStatusChange`) é idêntico nos dois modos:
 
-Como consequência, foi implementado um **gateway simulado** (`backend/src/services/paymentGateway.js`) que hoje sobrevive apenas como **modo mock** (usado quando não há token e pela suíte de testes):
+- **`juntos-sefaz`** — usado quando `JUNTOS_SEFAZ_TOKEN` está definido;
+- **`mock`** — determinístico, usado quando não há token e pela suíte de testes
+  (`tests/setup.js` força esse modo, então a suíte nunca depende de rede).
 
-- Expõe o mesmo contrato do gateway real: `createPix(order) → { tradeNo, pixCode, gatewayStatus }`;
-- Gera um código Pix fictício (formato Copia e Cola apenas para demonstração, **não pagável**);
-- Mantém a rota `POST /api/orders/:id/sandbox-status` para simular as transições de status (`pending` → `paid` / `failed` / `expired`);
-- É bloqueada quando `ALLOW_SANDBOX=false` (independente de `NODE_ENV`).
+O código Pix gerado no staging (`SIMULATED_PIX_NOT_PAYABLE_...`) é fictício e **não
+pode ser pago** — é uma característica do ambiente de testes do gateway, não uma
+limitação da aplicação.
 
-### Como a integração real seria feita
+### O que o ambiente de testes do gateway não oferece
 
-Substituir o corpo de `createPix` por uma chamada HTTP à Pagsmile:
-
-```js
-// Hipotético — a Pagsmile usa Basic Auth (não Bearer)
-const auth = Buffer.from(
-  `${process.env.PAGSMILE_APP_ID}:${process.env.PAGSMILE_SECURITY_KEY}`,
-).toString("base64");
-
-const { data } = await axios.post(
-  `${process.env.PAGSMILE_BASE_URL}/trade/pay`,
-  {
-    app_id: process.env.PAGSMILE_APP_ID,
-    out_trade_no: order._id.toString(),
-    method: "PIX",
-    notify_url: process.env.PAGSMILE_NOTIFY_URL,
-    timestamp: Math.floor(Date.now() / 1000),
-    subject: order.productName,
-    order_amount: (order.amountCents / 100).toFixed(2), // reais, string
-    order_currency: "BRL",
-    buyer_id: order.customerEmail,
-  },
-  { headers: { Authorization: `Basic ${auth}` } },
-);
-
-return { tradeNo: data.trade_no, pixCode: data.qr_code };
-```
-
-| O que **não** muda                                     | O que muda                                                                                     |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Model `Order`, controller, rotas, middlewares e testes | `paymentGateway.js`                                                                            |
-|                                                        | Duas novas variáveis de ambiente                                                               |
-|                                                        | Nova rota `POST /api/webhooks/pagsmile`, que re-consulta o gateway antes de atualizar o pedido |
-
-> **Regra de ouro do webhook:** o webhook é apenas um _sinal_. O backend deve sempre re-consultar o gateway pelo `out_trade_no` e usar a resposta da consulta, **nunca** o body recebido. Isso impede status falsificado.
+- **Não persiste dados:** uma consulta de cobrança devolve um recurso simulado, então
+  não serve como fonte de verdade. Por isso o MongoDB do projeto guarda o histórico, e
+  o status gravado vem da resposta das ações;
+- **Não envia notificação automática (webhook):** a documentação não expõe `notify_url`
+  nem assinatura. Por isso a atualização de status é feita pelas ações de simulação.
 
 ## Como Executar
 

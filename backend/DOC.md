@@ -608,94 +608,48 @@ function errorHandler(err, req, res, _next) {
 > para as ações de sandbox, com `Authorization: Bearer`, timeout de 8 s e
 > tratamento de 401/429/503. O status gravado no pedido vem da **resposta do
 > gateway**, nunca do corpo enviado. Sem `JUNTOS_SEFAZ_TOKEN`, o serviço entra
-> em modo mock (é o modo usado nos testes). Os itens 10.1–10.3 abaixo ficam
-> como registro do plano original.
+> em modo mock (é o modo usado nos testes). Os detalhes de cada camada estão nos
+> itens 10.1–10.3.
 
 ### 10.1 Situação atual
 
-A integração com um gateway real (**Pagsmile** ou **Juntos Se Faz**) não foi concluída dentro do prazo, devido a:
+A integração está **implementada** com o gateway **Juntos Se Faz** (API REST v1, staging):
 
-- Ausência de documentação pública acessível para o fluxo de Pix no Juntos Se Faz;
-- Problemas de acesso/credenciais no sandbox da Pagsmile.
+- `POST /pix` cria a cobrança e devolve `id`, `status` e `pix_code`;
+- `POST /pix/:id/{approve|decline|expire}` executa as ações de simulação e devolve o
+  novo status;
+- o status gravado no pedido vem sempre da **resposta do gateway**.
 
-### 10.2 Solução adotada: gateway simulado
+### 10.2 Cliente HTTP (`src/services/juntosSefazClient.js`)
 
-Arquivo: `src/services/paymentGateway.js`. Expõe duas funções:
+Única camada que fala com a rede:
 
-#### `createPix(order)`
+| Responsabilidade | Como |
+| ---------------- | ---- |
+| Autenticação | `Authorization: Bearer <JUNTOS_SEFAZ_TOKEN>` |
+| Timeout | 8 s (`GATEWAY_TIMEOUT_MS`), via `AbortSignal.timeout` |
+| Erros | `401`/`503`/`400`/`413`/`500` -> `502`; `429` -> `503` + `Retry-After: 60`; falha de rede -> `504` |
+| Segredo | o token nunca sai do backend nem aparece em mensagem de erro |
+| Limite | 120 req/min por IP — usamos 2 chamadas por pedido (criação + ação) |
 
-Gera um código Pix fictício e um `tradeNo` a partir do `_id` do pedido.
+### 10.3 Porta de pagamento e modo mock
 
-```js
-function createPix(order) {
-  const fakePix =
-    "00020101021226MINILOJA" +
-    order._id.toString().slice(-8).toUpperCase() +
-    "5303986540" +
-    order.amountCents +
-    "5802BR5913MINILOJA TESTE6009SAO PAULO6304TEST";
+O resto do sistema conhece apenas `createPix(order)` e
+`requestStatusChange(order, status)`. A implementação usada é escolhida automaticamente:
 
-  return {
-    tradeNo: "MOCK-" + order._id.toString().slice(-8),
-    pixCode: fakePix,
-  };
-}
-```
+| Modo | Quando é usado | Comportamento |
+| ---- | -------------- | ------------- |
+| `juntos-sefaz` | `JUNTOS_SEFAZ_TOKEN` definido | chama o gateway de verdade |
+| `mock` | sem token, `PAYMENTS_MODE=mock` ou suíte de testes | gera `pixCode`/`tradeNo` determinísticos e aplica o status localmente |
 
-> ⚠️ O `fakePix` **não é um Pix válido**. Possui apenas o aspecto visual de um Copia e Cola, para fins de demonstração, e **não pode ser pago em nenhum banco**.
-
-#### `setStatus(order, status)`
-
-Valida o status informado e retorna o objeto atualizado. Utilizada pela rota `sandbox-status`.
-
-### 10.3 Migração para um gateway real
-
-A assinatura de `createPix` permanece `(order) → { tradeNo, pixCode }`; apenas o corpo da função muda.
-
-**Exemplo hipotético (Pagsmile):**
-
-```js
-const axios = require("axios"); // ou fetch nativo
-
-async function createPix(order) {
-  const auth = Buffer.from(
-    `${process.env.PAGSMILE_APP_ID}:${process.env.PAGSMILE_SECURITY_KEY}`,
-  ).toString("base64");
-
-  const { data } = await axios.post(
-    `${process.env.PAGSMILE_BASE_URL}/trade/pay`,
-    {
-      app_id: process.env.PAGSMILE_APP_ID,
-      out_trade_no: order._id.toString(),
-      method: "PIX",
-      notify_url: process.env.PAGSMILE_NOTIFY_URL,
-      timestamp: Math.floor(Date.now() / 1000),
-      subject: order.productName,
-      order_amount: (order.amountCents / 100).toFixed(2), // reais, string
-      order_currency: "BRL",
-      buyer_id: order.customerEmail,
-    },
-    { headers: { Authorization: `Basic ${auth}` } },
-  );
-
-  return {
-    tradeNo: data.trade_no,
-    pixCode: data.qr_code,
-  };
-}
-```
-
-| O que **não** muda                 | O que muda                                                                                             |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `Order.js` (modelo)                | Corpo de `createPix` em `paymentGateway.js`                                                            |
-| `ordersController.js` (controller) | Novas variáveis de ambiente (`PAGSMILE_APP_ID`, `PAGSMILE_SECURITY_KEY`)                               |
-| Rotas, middlewares e testes        | Nova rota pública `POST /api/webhooks/pagsmile`, que re-consulta o gateway antes de atualizar o pedido |
-|                                    | O controller passa a usar `await createPix(order)` (hoje a chamada é síncrona)                         |
+O modo ativo aparece em `GET /api/health` (`{"gateway":"juntos-sefaz"}` ou `"mock"`), o
+que facilita diagnosticar o deploy. Os testes definem `PAYMENTS_MODE=mock` no setup,
+então a suíte nunca depende de rede.
 
 ### 10.4 Boas práticas já respeitadas
 
 - Valores em **centavos** no banco, convertidos para reais (`/100`, `.toFixed(2)`) apenas no momento de chamar o gateway;
-- `out_trade_no` = `_id` do pedido (já único, evitando duplicidade);
+- `reference` = `_id` do pedido (já único, evitando duplicidade);
 - Credenciais em `.env`, nunca no código ou no frontend;
 - O webhook futuro deve **re-consultar o gateway** e jamais confiar no corpo recebido (princípio anti-fraude);
 - `paid` nunca regride (regra implementada no controller e coberta por teste).
