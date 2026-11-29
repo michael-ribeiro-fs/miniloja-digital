@@ -10,7 +10,12 @@ const orderSchema = new mongoose.Schema(
     productName: { type: String, required: true },
     amountCents: { type: Number, required: true },
     customerName: { type: String, required: true },
-    customerEmail: { type: String, required: true, lowercase: true },
+    customerEmail: {
+      type: String,
+      required: true,
+      lowercase: true,
+      trim: true,
+    },
     status: {
       type: String,
       enum: ['pending', 'paid', 'failed', 'expired'],
@@ -18,8 +23,10 @@ const orderSchema = new mongoose.Schema(
     },
     pixCode: { type: String, required: true },
     gatewayTradeNo: { type: String },
+    // Status bruto devolvido pelo gateway (approved, declined...), para auditoria.
+    gatewayStatus: { type: String },
   },
-  { timestamps: true },
+  { timestamps: true, versionKey: false },
 );
 
 orderSchema.index({ customerEmail: 1 });

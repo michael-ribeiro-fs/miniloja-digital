@@ -1,6 +1,10 @@
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const mongoose = require('mongoose');
 
+// A suíte roda sem rede: força o modo mock determinístico do gateway.
+process.env.PAYMENTS_MODE = 'mock';
+delete process.env.JUNTOS_SEFAZ_TOKEN;
+
 let mongoServer;
 
 beforeAll(async () => {
