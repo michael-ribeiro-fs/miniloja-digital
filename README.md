@@ -357,6 +357,7 @@ VITE_API_URL=http://localhost:3000
 ```
 
 📄 A documentação técnica completa do backend está em [`backend/DOC.md`](backend/DOC.md).
+📄 A documentação técnica do frontend (páginas, componentes, estilos e testes) está em [`frontend/DOC.md`](frontend/DOC.md).
 
 ## Uso de Inteligência Artificial
 
