@@ -1,4 +1,4 @@
-Desafio técnico — Desenvolvedor Full Stack Júnior
+Desafio técnico - Desenvolvedor Full Stack Júnior
 1. Objetivo
 
 O objetivo deste desafio é avaliar suas habilidades de desenvolvimento Full Stack, organização de código, integração com APIs externas, resolução de problemas e capacidade de desenvolver uma aplicação funcional.
@@ -129,24 +129,3 @@ Valorize a qualidade do código, a organização, a segurança e a clareza da do
 A ideia do projeto é inteiramente sua. Queremos conhecer sua maneira de pensar, desenvolver e solucionar problemas.
 
 Boa sorte e bom desenvolvimento!
-About
-No description, website, or topics provided.
-Resources
-Readme
-Activity
-Stars
-5 stars
-Watchers
-0 watching
-Forks
-0 forks
-Report repository
-Releases
-No releases published
-Packages
-No packages published
-Contributors
-1 (1)
-
-    @juntossefaz
-    juntossefazJuntos se faz

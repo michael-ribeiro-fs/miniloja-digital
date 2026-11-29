@@ -8,7 +8,7 @@ API REST v1
 
 
 
-Analisei a documentação oficial do gateway e o repositório do desafio.
+Analisado a documentação oficial do gateway e o repositório do desafio.
 
 **Minha recomendação:** utilizar o Juntos Se Faz com PIX. A documentação disponibiliza uma API REST com operações de pagamentos, cobranças, clientes, pedidos e webhooks.
 

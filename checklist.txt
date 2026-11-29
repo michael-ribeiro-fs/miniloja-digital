@@ -1,0 +1,374 @@
+✅ Checklist de Qualidade — BACKEND (MiniLoja)
+
+    Foco: bugs, segurança e consistência de API. Rode o scanner, corrija os 🔴, depois os 🟠.
+
+🔴 Bloqueadores (corrigir antes de considerar "pronto")
+
+    □
+
+    CastError → 400 (bug conhecido): em GET /api/orders/:id, validar com mongoose.Types.ObjectId.isValid(id) antes do findById e retornar 400 se inválido. Hoje retorna 500 — é o item mais "escaneável" do projeto.
+    □
+
+    Mesma validação em POST /api/orders: validar o formato do productId no validateOrder (evita CastError virar 500 no checkout).
+    □
+
+    Handler 404 global: rota inexistente deve retornar JSON ({ message }), não o HTML padrão do Express. Adicionar app.use((req,res)=>res.status(404).json(...)) antes do errorHandler.
+    □
+
+    errorHandler com 4 parâmetros (err, req, res, next) — senão o Express não o reconhece como middleware de erro.
+    □
+
+    Todos os controllers com try/catch + next(err) — confirmar que nenhum await ficou sem tratamento (unhandled rejection derruba o processo).
+    □
+
+    Sem console.log no código final (o console.error do errorHandler é aceitável; ideal é pino/winston).
+    □
+
+    .env não versionado + .env.example presente + nenhum secret hardcoded (grep por MOCK, SECRET, KEY).
+    □
+
+    NODE_ENV=production não vaza stack — conferir que o errorHandler mascara a mensagem (o DOC diz que sim; validar).
+
+🟠 Alto valor (qualidade nível pleno)
+
+    □
+
+    Status codes coerentes: 201 em criação, 400 validação, 403 sandbox em prod, 404 produto/pedido, 500 só para erro real.
+    □
+
+    Formato de erro consistente: sempre { message }, e { message, fields } apenas em validação. Nada de err.message cru fora de development.
+    □
+
+    Mongoose schema: required, enum no status, min: 0 no priceCents, lowercase + trim no email, select: false se algum campo sensível existir.
+    □
+
+    CORS: origin: FRONTEND_URL (nunca *) e express.json({ limit }) configurado — confirmar os dois no app.js.
+    □
+
+    Rotas separadas de controllers e server.js só faz listen + connectDB — já está no DOC; validar que não regrediu.
+    □
+
+    Graceful shutdown (SIGTERM → mongoose.disconnect) — já mencionado; confirmar que está registrado.
+    □
+
+    Testes cobrem o caminho crítico + a correção do CastError: adicionar 1 teste (GET /api/orders/abc → 400) e 1 de 404 de produto. Hoje são 5; com 7 fica "pleno".
+    □
+
+    GET /api/products — com 3 produtos não precisa paginar, mas se o scanner reclamar, adicionar .limit() defensivo.
+
+🟡 Polimento (diferencial / score do scanner)
+
+    □
+
+    helmet() global + express-rate-limit em POST /api/orders (o próprio roadmap já lista).
+    □
+
+    mongo-sanitize ou validação explícita de _id (resolvido no 🔴 acima, mas vale registrar).
+    □
+
+    Logging estruturado (pino) no lugar de console.
+    □
+
+    JSDoc curto nos pontos não óbvios (paymentGateway.createPix, statusMapper).
+    □
+
+    Atualizar DOC.md após corrigir o CastError (remover da seção "Limitações conhecidas").
+
+✅ Checklist de Qualidade — FRONTEND (MiniLoja)
+
+    Foco: memory leaks, tratamento de erro de rede, acessibilidade e consistência. O polling é o ponto mais crítico.
+
+🔴 Bloqueadores (bugs reais)
+
+    □
+
+    Cleanup do polling: useEffect do Order precisa retornar () => clearInterval(id). Sem isso = memory leak + múltiplos intervalos ao navegar entre páginas.
+    □
+
+    Parar o polling quando status !== "pending": interromper em paid / failed / expired (hoje o DOC diz "polling a cada 1,5 s" — validar se para).
+    □
+
+    fetch checa res.ok antes de res.json() — fetch não rejeita em 404/500. Centralizar isso no api.js.
+    □
+
+    api.js é o único ponto de fetch — grep por fetch( fora de services/ deve retornar zero.
+    □
+
+    Sem console.log / debugger no código final.
+    □
+
+    key única em listas (nunca index) — validar nos cards do catálogo.
+    □
+
+    Deps corretas no useEffect do polling (sem stale closure do id/status).
+    □
+
+    VITE_API_URL obrigatório: erro claro no boot se ausente, ou fallback explícito. .env fora do versionamento.
+
+🟠 Alto valor
+
+    □
+
+    Estados loading / erro / vazio em todas as chamadas (catálogo, checkout, pedido, lookup) — o README diz que existe; confirmar que não há tela "branca" em erro de rede.
+    □
+
+    Rota 404 com path="*" ao final de <Routes>.
+    □
+
+    Formulário controlado + validação client-side espelhando o backend (nome 2–80, email) + preventDefault + botão desabilitado durante submit (evita duplo POST).
+    □
+
+    Acessibilidade mínima: <label for> em todo input, alt nas imagens, um único <h1> por página, <main>/<header>/<nav> semânticos.
+    □
+
+    Copiar Pix: navigator.clipboard com fallback + feedback visual ("Copiado!").
+    □
+
+    Timer de expiração (15 min) com clearInterval no cleanup — mesmo padrão do polling.
+    □
+
+    Responsivo sem scroll horizontal em 320 / 768 / 1024 / 1440 (o README afirma; validar de novo após mudanças).
+    □
+
+    BEM consistente: sem IDs para estilização, sem class de tag isolada, modificador sempre com classe base.
+
+🟡 Polimento
+
+    □
+
+    formatCents / formatDate centralizados em utils/format.js (sem duplicação).
+    □
+
+    Componentes pequenos, uma responsabilidade cada (evitar Catalog.jsx com 300 linhas).
+    □
+
+    Evitar re-render desnecessário durante o polling (useCallback no handler se passar como prop).
+    □
+
+    ErrorBoundary global (opcional, mas o scanner costuma pontuar).
+    □
+
+    Spinner/skeleton consistente entre páginas (mesmo componente).
+    □
+
+    ESLint (Airbnb) sem warnings no build.
+    □
+
+    Link de download só renderizado quando status === "paid" (não só escondido por CSS).
+
+✅ Checklist Geral — Boas Práticas (MiniLoja)
+
+    Regra de ouro: só aplique o que faz sentido para a camada que está mexendo. Backend → ignore BEM/HTML; frontend → ignore Express/Mongoose. O resto é universal.
+
+1. Clean Code
+
+    □
+
+    Funções pequenas e com propósito único — se o nome precisa de "e", divida em duas.
+    □
+
+    Early return em vez de if aninhado profundo (guards no topo).
+    □
+
+    Sem código morto: variáveis não usadas, imports órfãos, funções nunca chamadas, comentários obsoletos.
+    □
+
+    Sem números/strings mágicas: extraia constantes nomeadas (POLL_INTERVAL = 1500, PIX_EXPIRATION_MIN = 15, MAX_NAME_LENGTH = 80).
+    □
+
+    DRY de verdade: formatadores (formatCents), validadores e fetch centralizados — um único lugar.
+    □
+
+    Comentários explicam o "porquê", não o "o quê" — o código deve ser autoexplicativo.
+    □
+
+    Nenhum catch vazio — todo erro é tratado ou propagado explicitamente.
+    □
+
+    Consistência de estilo: ESLint + Prettier configurados e sem warnings no build.
+    □
+
+    Tamanho sob controle: ~50 linhas por função, ~300 por arquivo (guia, não dogma).
+
+2. Nomes Claros
+
+    □
+
+    Variáveis/funções em camelCase descritivo: isActive, totalPrice, customerEmail.
+    □
+
+    Funções com verbo: getUser, validateOrder, createPix, setStatus — nunca user(), order().
+    □
+
+    Booleanos com prefixo: is, has, can, should (isPaid, hasError).
+    □
+
+    Classes e componentes em PascalCase: Order, ProductCard, paymentGateway (arquivo).
+    □
+
+    Constantes em UPPER_SNAKE_CASE: POLL_INTERVAL, MAX_NAME_LENGTH.
+    □
+
+    Sem abreviações obscuras: usr, btn, aux, temp — proibidos.
+    □
+
+    Sem nomes genéricos: data, info, obj, item — use o domínio (order, product).
+    □
+
+    Arquivos: backend em lowercase (ordersController.js), componentes React em PascalCase (.jsx).
+    □
+
+    Se precisou de comentário para explicar o nome, renomeie.
+
+3. Metodologia BEM [FE]
+
+    □
+
+    Padrão block__element_modifier em kebab-case: product-card__price, button_disabled.
+    □
+
+    Sem seletores de tag para estilização (nav, h1, p → não).
+    □
+
+    Sem IDs para estilização.
+    □
+
+    Modificador sempre acompanhado da classe base: class="button button_disabled".
+    □
+
+    Nomes descritivos e previsíveis: user-card__avatar, não uc-av.
+    □
+
+    Blocos sem posicionamento externo (margin/position ficam no contexto que usa o bloco).
+    □
+
+    HTML e CSS sincronizados: adicionou classe no JSX → criou seletor no CSS; removeu → removeu o seletor.
+
+4. Estrutura e Arquitetura
+
+    □
+
+    Separação de responsabilidades clara: server.js só sobe o servidor; app.js só monta o Express; controllers não conhecem rotas; services não conhecem HTTP.
+    □
+
+    SRP em cada camada: cada arquivo faz uma coisa.
+    □
+
+    Único ponto de fetch no frontend (services/api.js).
+    □
+
+    Único ponto de acesso ao gateway no backend (services/paymentGateway.js).
+    □
+
+    Configuração via process.env — nada de URL/porta/secret hardcoded.
+    □
+
+    Dependências declaradas em package.json (sem import de pacote não listado).
+
+5. Tratamento de Erros
+
+    □
+
+    Todo await dentro de try/catch (ou .catch() na cadeia) — sem unhandled rejection.
+    □
+
+    Erros centralizados: next(err) → errorHandler no backend; estado de erro na UI no frontend.
+    □
+
+    fetch sempre checa res.ok antes de res.json() (404/500 não rejeitam sozinhos).
+    □
+
+    Mensagens claras para o usuário, sem vazar stack em produção (NODE_ENV=production mascara).
+    □
+
+    Estados explícitos na UI: loading, erro e vazio — em toda chamada.
+    □
+
+    Nenhum erro engolido silenciosamente.
+
+6. Segurança (básico, universal)
+
+    □
+
+    Validação server-side de todo input (nunca confiar no frontend).
+    □
+
+    Dados sensíveis/derivados vêm do servidor (preço, status, IDs) — o body do cliente não decide.
+    □
+
+    .env fora do Git + .env.example versionado sem valores reais.
+    □
+
+    CORS restrito a FRONTEND_URL (nunca *).
+    □
+
+    Nenhum secret no código ou no frontend.
+    □
+
+    Sem console.log de dados sensíveis (email, tokens, corpo de requisição).
+
+7. Git e Versionamento
+
+    □
+
+    Commits pequenos e atômicos — uma mudança lógica por commit.
+    □
+
+    Mensagens claras e no imperativo: feat: adiciona validação de ObjectId, fix: retorna 400 em CastError.
+    □
+
+    .gitignore correto: node_modules/, .env, coverage/, dist/.
+    □
+
+    Sem debugger / console.log no commit final.
+    □
+
+    Nenhum arquivo gerado commitado (build, cache, binário).
+
+8. Testes
+
+    □
+
+    Caminho crítico coberto (criar pedido, consultar, simular status).
+    □
+
+    Testes isolados (banco em memória, limpeza entre testes, sem depender de serviço externo).
+    □
+
+    npm test roda limpo — sem flaky, sem warning, sem handle aberto.
+    □
+
+    Build e lint sem erro antes de considerar "pronto".
+
+9. Documentação e Consistência
+
+    □
+
+    README e DOC.md coerentes com o código — se corrigiu algo, atualize o doc (ex.: remover CastError das "limitações" depois de corrigir).
+    □
+
+    .env.example sempre reflete as variáveis reais usadas pelo código.
+    □
+
+    Comentários só onde o código não fala sozinho (regex complexa, regra de negócio não óbvia).
+    □
+
+    Nomenclatura consistente entre camadas: o que é order no backend é order no frontend (mesma entidade, mesmo nome).
+
+10. Acessibilidade e UX [FE]
+
+    □
+
+    <label for> em todo <input>.
+    □
+
+    alt descritivo em imagens (não redundante com o texto ao lado).
+    □
+
+    Semântica: <header>, <main>, <nav>, <footer>; um único <h1> por página.
+    □
+
+    Foco visível e navegação por teclado funcionando (botões, links, copiar Pix).
+    □
+
+    Feedback de ação: botão desabilitado durante submit, "Copiado!" após copiar, spinner consistente.
