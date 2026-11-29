@@ -1,5 +1,5 @@
-const { MongoMemoryServer } = require("mongodb-memory-server");
-const mongoose = require("mongoose");
+const { MongoMemoryServer } = require('mongodb-memory-server');
+const mongoose = require('mongoose');
 
 let mongoServer;
 
@@ -15,8 +15,9 @@ afterAll(async () => {
 });
 
 afterEach(async () => {
-  const collections = mongoose.connection.collections;
-  for (const key in collections) {
-    await collections[key].deleteMany({});
-  }
+  const { collections } = mongoose.connection;
+
+  await Promise.all(
+    Object.values(collections).map((collection) => collection.deleteMany({})),
+  );
 });

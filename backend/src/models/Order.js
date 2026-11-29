@@ -1,10 +1,10 @@
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 
 const orderSchema = new mongoose.Schema(
   {
     productId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Product",
+      ref: 'Product',
       required: true,
     },
     productName: { type: String, required: true },
@@ -13,8 +13,8 @@ const orderSchema = new mongoose.Schema(
     customerEmail: { type: String, required: true, lowercase: true },
     status: {
       type: String,
-      enum: ["pending", "paid", "failed", "expired"],
-      default: "pending",
+      enum: ['pending', 'paid', 'failed', 'expired'],
+      default: 'pending',
     },
     pixCode: { type: String, required: true },
     gatewayTradeNo: { type: String },
@@ -24,4 +24,4 @@ const orderSchema = new mongoose.Schema(
 
 orderSchema.index({ customerEmail: 1 });
 
-module.exports = mongoose.model("Order", orderSchema);
+module.exports = mongoose.model('Order', orderSchema);
