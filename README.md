@@ -6,7 +6,7 @@ Loja de produtos digitais com pagamento via **Pix** e acompanhamento de pedido e
 
 | Serviço                | URL                                              |
 | ---------------------- | ------------------------------------------------ |
-| Frontend               | https://miniloja-digital.vercel.app              |
+| Frontend               | https://miniloja-digital.vercel.app/             |
 | Backend (health check) | https://miniloja-backend.onrender.com/api/health |
 
 > ⚠️ Os links acima são **placeholders** e serão atualizados após o deploy final.
@@ -161,19 +161,19 @@ O desafio exige integração com um gateway de pagamento. A opção escolhida fo
 
 ### ✅ Integração implementada: Juntos Se Faz (PIX, staging)
 
-| Item | Implementação |
-| --- | --- |
-| Gateway | Juntos Se Faz — API REST v1, ambiente staging |
-| Base URL | `https://www.juntosefaz.com.br/gateway/api/v1` |
-| Autenticação | Header `Authorization: Bearer <token>` (`JUNTOS_SEFAZ_TOKEN`) |
-| Criar cobrança | `POST /pix` com `{ amount, currency: "BRL", reference: <orderId>, method: "pix" }` |
-| Campos usados da resposta | `id` → `gatewayTradeNo`, `pix_code` → `pixCode`, `status` → `gatewayStatus` |
-| Ações de sandbox | `POST /pix/:id/approve` · `/decline` · `/expire` |
-| Mapa de status | `approved → paid`, `declined → failed`, `expired → expired`, `pending → pending` |
-| Timeout | 8 s (`GATEWAY_TIMEOUT_MS`) |
-| Erros | `401`/`503`/`400`/`413`/`500` → `502`; `429` → `503` + `Retry-After: 60`; falha de rede → `504` |
-| Limite do gateway | 120 req/min por IP — usamos **2 chamadas por pedido** (criação + ação) |
-| Webhook | não implementado: a documentação não expõe `notify_url` nem assinatura |
+| Item                      | Implementação                                                                                   |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| Gateway                   | Juntos Se Faz — API REST v1, ambiente staging                                                   |
+| Base URL                  | `https://www.juntosefaz.com.br/gateway/api/v1`                                                  |
+| Autenticação              | Header `Authorization: Bearer <token>` (`JUNTOS_SEFAZ_TOKEN`)                                   |
+| Criar cobrança            | `POST /pix` com `{ amount, currency: "BRL", reference: <orderId>, method: "pix" }`              |
+| Campos usados da resposta | `id` → `gatewayTradeNo`, `pix_code` → `pixCode`, `status` → `gatewayStatus`                     |
+| Ações de sandbox          | `POST /pix/:id/approve` · `/decline` · `/expire`                                                |
+| Mapa de status            | `approved → paid`, `declined → failed`, `expired → expired`, `pending → pending`                |
+| Timeout                   | 8 s (`GATEWAY_TIMEOUT_MS`)                                                                      |
+| Erros                     | `401`/`503`/`400`/`413`/`500` → `502`; `429` → `503` + `Retry-After: 60`; falha de rede → `504` |
+| Limite do gateway         | 120 req/min por IP — usamos **2 chamadas por pedido** (criação + ação)                          |
+| Webhook                   | não implementado: a documentação não expõe `notify_url` nem assinatura                          |
 
 **O que vem do gateway:** o `id` da transação (`pix_...`), o `status` inicial (`pending`) e o `pix_code` (`SIMULATED_PIX_NOT_PAYABLE_pix_...`, fictício e **não pagável**). **O que não vem:** estado persistido — o staging é simulado e não guarda dados. Por isso o MongoDB do projeto é a fonte de verdade do histórico, e o status gravado é sempre o que o gateway **respondeu** na ação, nunca o que o cliente enviou no corpo.
 
@@ -271,16 +271,16 @@ Saída esperada: **42 passing** em 3 suítes (`orders`, `gateway` e `orderStatus
 
 ### Backend (`backend/.env`)
 
-| Variável       | Obrigatória | Padrão                  | Descrição                                       |
-| -------------- | :---------: | ----------------------- | ----------------------------------------------- |
-| `PORT`         |     Não     | `3000`                  | Porta HTTP                                      |
-| `MONGODB_URI`  |   **Sim**   | —                       | String de conexão do MongoDB                    |
-| `FRONTEND_URL` |     Não     | `http://localhost:5173` | Origem permitida no CORS                        |
-| `NODE_ENV`     |     Não     | `development`           | `production` mascara mensagens de erro 5xx      |
-| `ALLOW_SANDBOX` |    Não     | `false` em produção     | Libera `sandbox-status` (necessário na demo)    |
-| `JUNTOS_SEFAZ_BASE_URL` | Não | URL oficial do gateway | Base da API do Juntos Se Faz                   |
-| `JUNTOS_SEFAZ_TOKEN` | **Sim em produção** | —             | Token Bearer; sem ele o serviço usa o modo mock |
-| `GATEWAY_TIMEOUT_MS` | Não    | `8000`                  | Timeout das chamadas ao gateway                 |
+| Variável                |     Obrigatória     | Padrão                  | Descrição                                       |
+| ----------------------- | :-----------------: | ----------------------- | ----------------------------------------------- |
+| `PORT`                  |         Não         | `3000`                  | Porta HTTP                                      |
+| `MONGODB_URI`           |       **Sim**       | —                       | String de conexão do MongoDB                    |
+| `FRONTEND_URL`          |         Não         | `http://localhost:5173` | Origem permitida no CORS                        |
+| `NODE_ENV`              |         Não         | `development`           | `production` mascara mensagens de erro 5xx      |
+| `ALLOW_SANDBOX`         |         Não         | `false` em produção     | Libera `sandbox-status` (necessário na demo)    |
+| `JUNTOS_SEFAZ_BASE_URL` |         Não         | URL oficial do gateway  | Base da API do Juntos Se Faz                    |
+| `JUNTOS_SEFAZ_TOKEN`    | **Sim em produção** | —                       | Token Bearer; sem ele o serviço usa o modo mock |
+| `GATEWAY_TIMEOUT_MS`    |         Não         | `8000`                  | Timeout das chamadas ao gateway                 |
 
 ```env
 # backend/.env.example
@@ -347,13 +347,13 @@ ferramenta diferente. A declaração abaixo reflete exatamente o que foi usado.
 
 ### Ferramentas e finalidade
 
-| Ferramenta | Finalidade no projeto |
-| --- | --- |
-| **ChatGPT** | Pesquisa sobre como funciona uma integração de pagamento (fluxo de cobrança, autenticação e status). Esse levantamento serviu de base para a integração descrita acima. |
-| **Google Stitch** | Design inicial: três páginas HTML separadas (catálogo, checkout e pedido), com identidade visual e layout próprios. |
-| **Claude (plano gratuito)** | União das três páginas em um único HTML, harmonizando estilos e eliminando inconsistências entre elas; e leitura do enunciado para produzir o planejamento do projeto (regras de negócio, rotas, modelagem e cronograma). |
-| **DeepSeek (chat gratuito)** | Higienização do HTML/CSS, padronização para o meu nível de qualidade, aplicação de checklists e migração para React. Também apoiou a construção de parte do backend. |
-| **DeepSeek via API no VS Code (Cline)** | Endurecimento do backend e do frontend já escritos: correção de bugs, integração real com o gateway, escrita de testes e varredura de qualidade (lint, regras de negócio, acessibilidade). |
+| Ferramenta                              | Finalidade no projeto                                                                                                                                                                                                     |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ChatGPT**                             | Pesquisa sobre como funciona uma integração de pagamento (fluxo de cobrança, autenticação e status). Esse levantamento serviu de base para a integração descrita acima.                                                   |
+| **Google Stitch**                       | Design inicial: três páginas HTML separadas (catálogo, checkout e pedido), com identidade visual e layout próprios.                                                                                                       |
+| **Claude (plano gratuito)**             | União das três páginas em um único HTML, harmonizando estilos e eliminando inconsistências entre elas; e leitura do enunciado para produzir o planejamento do projeto (regras de negócio, rotas, modelagem e cronograma). |
+| **DeepSeek (chat gratuito)**            | Higienização do HTML/CSS, padronização para o meu nível de qualidade, aplicação de checklists e migração para React. Também apoiou a construção de parte do backend.                                                      |
+| **DeepSeek via API no VS Code (Cline)** | Endurecimento do backend e do frontend já escritos: correção de bugs, integração real com o gateway, escrita de testes e varredura de qualidade (lint, regras de negócio, acessibilidade).                                |
 
 ### Linha do tempo
 
@@ -371,12 +371,12 @@ ferramenta diferente. A declaração abaixo reflete exatamente o que foi usado.
 
 ### O que foi produzido com apoio de IA
 
-| Área | Trechos |
-| --- | --- |
-| Design e CSS | Identidade visual inicial, `tokens.css`, layout responsivo e componentes em BEM |
-| Frontend | Estrutura de `App.jsx`, páginas, formulário de checkout, polling do pedido, `api.js` |
-| Backend | `routes`, `controllers`, `models`, `middlewares` e `services` (cliente do gateway) |
-| Testes | 42 testes de backend (Jest + Supertest) e 30 de frontend (Vitest) |
+| Área         | Trechos                                                                                         |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| Design e CSS | Identidade visual inicial, `tokens.css`, layout responsivo e componentes em BEM                 |
+| Frontend     | Estrutura de `App.jsx`, páginas, formulário de checkout, polling do pedido, `api.js`            |
+| Backend      | `routes`, `controllers`, `models`, `middlewares` e `services` (cliente do gateway)              |
+| Testes       | 42 testes de backend (Jest + Supertest) e 30 de frontend (Vitest)                               |
 | Documentação | `backend/DOC.md`, `frontend/DOC.md`, este README e o checklist de qualidade aplicado na revisão |
 
 ### Como o código foi revisado e validado
