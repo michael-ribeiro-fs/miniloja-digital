@@ -361,29 +361,70 @@ VITE_API_URL=http://localhost:3000
 
 ## Uso de Inteligência Artificial
 
-Este projeto foi desenvolvido com auxílio de IA (**DeepSeek Chat**) como ferramenta de suporte técnico e revisão.
+O projeto foi construído com apoio de IA em etapas bem delimitadas, cada uma com uma
+ferramenta diferente. A declaração abaixo reflete exatamente o que foi usado.
 
-### Onde a IA foi utilizada
+### Ferramentas e finalidade
 
-| Etapa                   | Uso                                                                            |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| Estruturação do projeto | Sugestão de arquitetura de pastas (React + Vite + Express) e padrão de camadas |
-| Frontend                | Boilerplate de componentes React, CSS estruturado com BEM e design tokens      |
-| Backend                 | Estrutura de controllers, middlewares, models e rotas                          |
-| Testes                  | Sugestão de casos críticos e geração do código com Jest + Supertest            |
-| Documentação            | Revisão da documentação técnica (`DOC.md`) e deste README                      |
-| Debug                   | Apoio no diagnóstico de erros de CORS, imports e persistência                  |
+| Ferramenta | Finalidade no projeto |
+| --- | --- |
+| **ChatGPT** | Pesquisa sobre como funciona uma integração de pagamento (fluxo de cobrança, autenticação e status). O levantamento está registrado em `api.txt`. |
+| **Google Stitch** | Design inicial: três páginas HTML separadas (catálogo, checkout e pedido), com identidade visual e layout próprios. |
+| **Claude (plano gratuito)** | União das três páginas em um único HTML, harmonizando estilos e eliminando inconsistências entre elas; e leitura do enunciado para produzir o `planejamento-miniloja.html`. |
+| **DeepSeek (chat gratuito)** | Higienização do HTML/CSS, padronização para o meu nível de qualidade, aplicação de checklists e migração para React. Também apoiou a construção de parte do backend. |
+| **DeepSeek via API no VS Code (Cline)** | Endurecimento do backend e do frontend já escritos: correção de bugs, integração real com o gateway, escrita de testes e varredura de qualidade (lint, regras de negócio, acessibilidade). |
+
+### Linha do tempo
+
+1. **Pesquisa** - entendimento do fluxo de uma integração de pagamento (ChatGPT);
+2. **Design** - três telas em HTML avulso, com identidade visual (Stitch);
+3. **Unificação** - um HTML único, sem inconsistências entre as telas (Claude);
+4. **Planejamento** - leitura do desafio e produção do roteiro de execução, com
+   regras de negócio, rotas, modelagem e cronograma (`planejamento-miniloja.html`);
+5. **Higienização** - limpeza de CSS/HTML, padronização de nomes e aplicação de
+   checklists de qualidade (DeepSeek);
+6. **Migração para React** - componentes, páginas, hooks e camada de API (DeepSeek);
+7. **Backend** - Express, Mongoose, validação, tratamento de erros e testes (DeepSeek);
+8. **Endurecimento final** - integração real com o gateway, correção dos bugs
+   encontrados na revisão, suíte de testes e documentação (DeepSeek via API no VS Code).
+
+### O que foi produzido com apoio de IA
+
+| Área | Trechos |
+| --- | --- |
+| Design e CSS | Identidade visual inicial, `tokens.css`, layout responsivo e componentes em BEM |
+| Frontend | Estrutura de `App.jsx`, páginas, formulário de checkout, polling do pedido, `api.js` |
+| Backend | `routes`, `controllers`, `models`, `middlewares` e `services` (cliente do gateway) |
+| Testes | 42 testes de backend (Jest + Supertest) e 30 de frontend (Vitest) |
+| Documentação | `backend/DOC.md`, `frontend/DOC.md`, este README e o `checklist.txt` de qualidade |
 
 ### Como o código foi revisado e validado
 
-- **Compreensão integral:** cada arquivo foi lido e explicado pelo autor antes de ser commitado; nenhuma linha foi adicionada sem entendimento.
-- **Teste manual end-to-end:** catálogo → checkout → pedido → sandbox → `paid` → link liberado.
-- **Testes automatizados:** 42 testes (integração HTTP, gateway com cliente mockado e regras de status), executados a cada alteração no backend.
-- **Build de produção:** `npm run build` (frontend) e `npm start` (backend) validados.
-- **Revisão de código:** ESLint (Airbnb) configurado; sem `debugger` e sem `console.log` no código final.
-- **Decisões de negócio:** as regras de status (`pending` → `paid` / `failed` / `expired`, com `paid` nunca regredindo) foram definidas pelo autor, não pela IA.
+- **Compreensão integral:** cada arquivo foi lido e explicado por mim antes do commit;
+  nenhuma linha foi adicionada sem entendimento;
+- **Teste manual end-to-end:** catálogo -> checkout -> Pix -> aprovação no sandbox ->
+  `paid` -> acesso liberado;
+- **Testes automatizados:** 72 testes (42 no backend, 30 no frontend), executados a
+  cada alteração;
+- **Integração real validada:** criação de cobrança e ação de aprovação executadas
+  contra o sandbox do gateway, não apenas contra mocks;
+- **Build de produção:** `npm run build` (frontend) e `npm start` (backend) validados;
+- **Revisão de código:** ESLint (Airbnb) sem erros nos dois lados; sem `debugger` e sem
+  `console.log` no código final;
+- **Decisões de negócio:** as regras de status (`pending` -> `paid` / `failed` /
+  `expired`, com `paid` nunca regredindo), o preço sempre vindo do banco e a exigência
+  de e-mail na consulta foram definidas por mim, não pela IA.
 
-> A IA foi usada como ferramenta de produtividade e revisão, **não como substituta de compreensão técnica**. Todas as decisões de arquitetura, regras de negócio, validações e trade-offs foram analisadas e validadas pelo autor, que está preparado para explicá-las em entrevista técnica.
+### Registro do processo
+
+Os artefatos de cada etapa estão versionados e podem ser consultados:
+`planejamento-miniloja.html` (roteiro), `api.txt` (pesquisa do gateway),
+`checklist.txt` (critérios de qualidade aplicados) e `desafio.txt` (enunciado).
+
+> A IA foi usada como ferramenta de produtividade, **não como substituta de
+> compreensão técnica**. Todas as decisões de arquitetura, regras de negócio,
+> validações e trade-offs passaram por análise e validação minha, e estou preparado
+> para explicá-las em uma entrevista técnica.
 
 ## Próximos Passos
 
