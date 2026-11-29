@@ -346,9 +346,9 @@ ferramenta diferente. A declaração abaixo reflete exatamente o que foi usado.
 
 | Ferramenta | Finalidade no projeto |
 | --- | --- |
-| **ChatGPT** | Pesquisa sobre como funciona uma integração de pagamento (fluxo de cobrança, autenticação e status). O levantamento está registrado em `api.txt`. |
+| **ChatGPT** | Pesquisa sobre como funciona uma integração de pagamento (fluxo de cobrança, autenticação e status). Esse levantamento serviu de base para a integração descrita acima. |
 | **Google Stitch** | Design inicial: três páginas HTML separadas (catálogo, checkout e pedido), com identidade visual e layout próprios. |
-| **Claude (plano gratuito)** | União das três páginas em um único HTML, harmonizando estilos e eliminando inconsistências entre elas; e leitura do enunciado para produzir o `planejamento-miniloja.html`. |
+| **Claude (plano gratuito)** | União das três páginas em um único HTML, harmonizando estilos e eliminando inconsistências entre elas; e leitura do enunciado para produzir o planejamento do projeto (regras de negócio, rotas, modelagem e cronograma). |
 | **DeepSeek (chat gratuito)** | Higienização do HTML/CSS, padronização para o meu nível de qualidade, aplicação de checklists e migração para React. Também apoiou a construção de parte do backend. |
 | **DeepSeek via API no VS Code (Cline)** | Endurecimento do backend e do frontend já escritos: correção de bugs, integração real com o gateway, escrita de testes e varredura de qualidade (lint, regras de negócio, acessibilidade). |
 
@@ -358,7 +358,7 @@ ferramenta diferente. A declaração abaixo reflete exatamente o que foi usado.
 2. **Design** - três telas em HTML avulso, com identidade visual (Stitch);
 3. **Unificação** - um HTML único, sem inconsistências entre as telas (Claude);
 4. **Planejamento** - leitura do desafio e produção do roteiro de execução, com
-   regras de negócio, rotas, modelagem e cronograma (`planejamento-miniloja.html`);
+   regras de negócio, rotas, modelagem e cronograma;
 5. **Higienização** - limpeza de CSS/HTML, padronização de nomes e aplicação de
    checklists de qualidade (DeepSeek);
 6. **Migração para React** - componentes, páginas, hooks e camada de API (DeepSeek);
@@ -374,7 +374,7 @@ ferramenta diferente. A declaração abaixo reflete exatamente o que foi usado.
 | Frontend | Estrutura de `App.jsx`, páginas, formulário de checkout, polling do pedido, `api.js` |
 | Backend | `routes`, `controllers`, `models`, `middlewares` e `services` (cliente do gateway) |
 | Testes | 42 testes de backend (Jest + Supertest) e 30 de frontend (Vitest) |
-| Documentação | `backend/DOC.md`, `frontend/DOC.md`, este README e o `checklist.txt` de qualidade |
+| Documentação | `backend/DOC.md`, `frontend/DOC.md`, este README e o checklist de qualidade aplicado na revisão |
 
 ### Como o código foi revisado e validado
 
@@ -395,9 +395,10 @@ ferramenta diferente. A declaração abaixo reflete exatamente o que foi usado.
 
 ### Registro do processo
 
-Os artefatos de cada etapa estão versionados e podem ser consultados:
-`planejamento-miniloja.html` (roteiro), `api.txt` (pesquisa do gateway),
-`checklist.txt` (critérios de qualidade aplicados) e `desafio.txt` (enunciado).
+O histórico do Git registra a evolução por etapa (commits convencionais separados por
+área), e a documentação técnica de cada lado (`backend/DOC.md` e `frontend/DOC.md`)
+concentra as decisões de arquitetura, as regras de negócio e os critérios de qualidade
+aplicados.
 
 > A IA foi usada como ferramenta de produtividade, **não como substituta de
 > compreensão técnica**. Todas as decisões de arquitetura, regras de negócio,
