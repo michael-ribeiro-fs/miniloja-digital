@@ -9,6 +9,10 @@ Loja de produtos digitais com pagamento via **Pix** e acompanhamento de pedido e
 | Frontend               | https://miniloja-digital.vercel.app/             |
 | Backend (health check) | https://miniloja-backend.onrender.com/api/health |
 
+## 🧩 Arquitetura Frontend
+
+[Visualizar diagrama completo](./frontend-flow.md)
+
 ## Sumário
 
 - [Problema](#problema)
